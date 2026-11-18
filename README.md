@@ -3,6 +3,8 @@
 Custom Zephyr board **`mega_can`** (based on Microchip's `pic32cz_ca80_cult`)
 that sets up CAN 0 and 5 and a UART console on **SERCOM0** to allow for bridged testing.
 
+**First time with the real board? Read [ON_BOARD_TESTING.md](ON_BOARD_TESTING.md)** (power-up checks, bring-up order, known schematic items).
+
 ## Layout
 
 ```
