@@ -1,0 +1,1141 @@
+/dts-v1/;
+
+/* node '/' defined in zephyr\dts\common\skeleton.dtsi:9 */
+/ {
+	#address-cells = < 0x1 >;                    /* in zephyr\dts\common\skeleton.dtsi:10 */
+	#size-cells = < 0x1 >;                       /* in zephyr\dts\common\skeleton.dtsi:11 */
+	model = "MEGA-CAN (PIC32CZ CA80 custom)";    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:19 */
+	compatible = "microchip,pic32cz8110ca80208",
+	             "microchip,pic32cz";            /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:20 */
+
+	/* node '/chosen' defined in zephyr\dts\common\skeleton.dtsi:13 */
+	chosen {
+		zephyr,sram = &sram0;         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:23 */
+		zephyr,flash = &flash0;       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:24 */
+		zephyr,console = &sercom0;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:25 */
+		zephyr,shell-uart = &sercom0; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:26 */
+	};
+
+	/* node '/aliases' defined in zephyr\dts\common\skeleton.dtsi:15 */
+	aliases {
+		led0 = &led0; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:30 */
+	};
+
+	/* node '/soc' defined in zephyr\dts\arm\armv7-m.dtsi:6 */
+	soc {
+		#address-cells = < 0x1 >;     /* in zephyr\dts\arm\armv7-m.dtsi:7 */
+		#size-cells = < 0x1 >;        /* in zephyr\dts\arm\armv7-m.dtsi:8 */
+		compatible = "simple-bus";    /* in zephyr\dts\arm\armv7-m.dtsi:9 */
+		interrupt-parent = < &nvic >; /* in zephyr\dts\arm\armv7-m.dtsi:10 */
+		ranges;                       /* in zephyr\dts\arm\armv7-m.dtsi:11 */
+
+		/* node '/soc/interrupt-controller@e000e100' defined in zephyr\dts\arm\armv7-m.dtsi:13 */
+		nvic: interrupt-controller@e000e100 {
+			#address-cells = < 0x1 >;            /* in zephyr\dts\arm\armv7-m.dtsi:14 */
+			compatible = "arm,v7m-nvic";         /* in zephyr\dts\arm\armv7-m.dtsi:15 */
+			reg = < 0xe000e100 0xc00 >;          /* in zephyr\dts\arm\armv7-m.dtsi:16 */
+			interrupt-controller;                /* in zephyr\dts\arm\armv7-m.dtsi:17 */
+			#interrupt-cells = < 0x2 >;          /* in zephyr\dts\arm\armv7-m.dtsi:18 */
+			arm,num-irq-priority-bits = < 0x3 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:303 */
+			phandle = < 0x1 >;                   /* in zephyr\dts\arm\armv7-m.dtsi:10 */
+		};
+
+		/* node '/soc/timer@e000e010' defined in zephyr\dts\arm\armv7-m.dtsi:21 */
+		systick: timer@e000e010 {
+			compatible = "arm,armv7m-systick"; /* in zephyr\dts\arm\armv7-m.dtsi:22 */
+			reg = < 0xe000e010 0x10 >;         /* in zephyr\dts\arm\armv7-m.dtsi:23 */
+		};
+
+		/* node '/soc/memory@20020000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:31 */
+		sram0: memory@20020000 {
+			compatible = "mmio-sram";     /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:32 */
+			reg = < 0x20020000 0xda000 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:305 */
+		};
+
+		/* node '/soc/flash-controller@44002000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:35 */
+		nvmctrl: flash-controller@44002000 {
+			compatible = "microchip,nvmctrl-g3"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:36 */
+			reg = < 0x44002000 0x7c >,
+			      < 0x44004000 0x60 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:37 */
+			reg-names = "fcw",
+			            "fcr";                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:38 */
+			clocks = < &mclkperiph 0x2400bf02 >,
+			         < &mclkperiph 0x2400ff03 >,
+			         < &mclkperiph 0x24013f04 >,
+			         < &mclkperiph 0x24017f05 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:39 */
+			clock-names = "mclk-fcw-ahb",
+			              "mclk-fcw-apb",
+			              "mclk-fcr-ahb",
+			              "mclk-fcr-apb";        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:43 */
+			clock-parent = < &clock >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:45 */
+			interrupts = < 0x0 0x0 >,
+			             < 0x1 0x0 >,
+			             < 0x2 0x0 >;            /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:46 */
+			interrupt-names = "fcw",
+			                  "eccerr",
+			                  "crcerr";          /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:47 */
+			#address-cells = < 0x1 >;            /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:48 */
+			#size-cells = < 0x1 >;               /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:49 */
+			ranges;                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:50 */
+
+			/* node '/soc/flash-controller@44002000/flash@8000000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:52 */
+			flash0: flash@8000000 {
+				compatible = "microchip,flash-g3",
+				             "soc-nv-flash";                    /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:53 */
+				write-block-size = < 0x8 >;                     /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:54 */
+				write-block-size-quad-dw = < 0x20 >;            /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:55 */
+				write-block-size-row = < 0x400 >;               /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:56 */
+				erase-block-size = < 0x1000 >;                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:57 */
+				unimplemented-region = < 0x8020000 0xbffffff >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:58 */
+				#address-cells = < 0x1 >;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:59 */
+				#size-cells = < 0x1 >;                          /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:60 */
+				reg = < 0x8000000 0x4800000 >;                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_8110_ca.dtsi:18 */
+				ranges = < 0x0 0x8000000 0x4800000 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_8110_ca.dtsi:20 */
+
+				/* node '/soc/flash-controller@44002000/flash@8000000/partitions' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:89 */
+				partitions {
+					compatible = "fixed-partitions"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:90 */
+					#address-cells = < 0x1 >;        /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:91 */
+					#size-cells = < 0x1 >;           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:92 */
+
+					/* node '/soc/flash-controller@44002000/flash@8000000/partitions/partition@7fc000' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:94 */
+					storage_partition: partition@7fc000 {
+						label = "storage";         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:95 */
+						reg = < 0x7fc000 0x4000 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:96 */
+					};
+				};
+			};
+		};
+
+		/* node '/soc/clock@44052000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:64 */
+		clock: clock@44052000 {
+			reg = < 0x44052000 0x60 >,
+			      < 0x44040000 0x8c >,
+			      < 0x44042000 0x20 >,
+			      < 0x44050000 0x180 >,
+			      < 0x44020000 0x30 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:66 */
+			reg-names = "mclk",
+			            "oscctrl",
+			            "osc32kctrl",
+			            "gclk",
+			            "supc";                        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:68 */
+			interrupts = < 0x5 0x0 >,
+			             < 0x6 0x0 >,
+			             < 0x7 0x0 >,
+			             < 0x8 0x0 >,
+			             < 0x9 0x0 >,
+			             < 0xa 0x0 >,
+			             < 0xb 0x0 >,
+			             < 0xc 0x0 >;                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:70 */
+			interrupt-names = "xosc-fail",
+			                  "xosc-rdy",
+			                  "dfll-rdy",
+			                  "dfll-status",
+			                  "pll-lock",
+			                  "xosc32k-fail",
+			                  "xosc32k-rdy",
+			                  "mclk-rdy";              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:72 */
+			compatible = "microchip,pic32cz-ca-clock"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:108 */
+			phandle = < 0x3 >;                         /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:45 */
+
+			/* node '/soc/clock@44052000/xosc' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:75 */
+			xosc: xosc {
+				compatible = "microchip,pic32cz-ca-xosc"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:115 */
+				xosc-frequency = < 0x16e3600 >;           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:116 */
+				xosc-en = < 0x1 >;                        /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:117 */
+				xosc-xtal-en = < 0x0 >;                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:118 */
+			};
+
+			/* node '/soc/clock@44052000/dfll48m' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:79 */
+			dfll48m: dfll48m {
+				compatible = "microchip,pic32cz-ca-dfll48m"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:80 */
+			};
+
+			/* node '/soc/clock@44052000/dpll' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:83 */
+			dpll: dpll {
+				compatible = "microchip,pic32cz-ca-dpll"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:126 */
+
+				/* node '/soc/clock@44052000/dpll/dpll0' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:86 */
+				dpll0: dpll0 {
+					subsystem = < 0xbffc100 >;               /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:129 */
+					dpll-bandwidth-sel = "4mhz-10mhz";       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:130 */
+					dpll-ref-division-factor = < 0x4 >;      /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:131 */
+					dpll-feedback-divider-factor = < 0xa0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:132 */
+					dpll-src = "xosc";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:133 */
+					dpll-en = < 0x1 >;                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:134 */
+
+					/* node '/soc/clock@44052000/dpll/dpll0/dpll0out0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:136 */
+					dpll0out0: dpll0out0 {
+						subsystem = < 0xfffff00 >;             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:137 */
+						dpll-output-division-factor = < 0x4 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:138 */
+						dpll-output-en = < 0x1 >;              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:139 */
+					};
+				};
+
+				/* node '/soc/clock@44052000/dpll/dpll1' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:90 */
+				dpll1: dpll1 {
+					subsystem = < 0xbffc201 >;               /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:91 */
+					dpll-bandwidth-sel = "4mhz-10mhz";       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:26 */
+					dpll-ref-division-factor = < 0x3 >;      /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:27 */
+					dpll-feedback-divider-factor = < 0x7d >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:28 */
+					dpll-src = "xosc";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:29 */
+					dpll-en = < 0x1 >;                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:30 */
+
+					/* node '/soc/clock@44052000/dpll/dpll1/dpll1out2' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:32 */
+					dpll1out2: dpll1out2 {
+						subsystem = < 0xfffff06 >;             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:33 */
+						dpll-output-division-factor = < 0x8 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:34 */
+						dpll-output-en = < 0x1 >;              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:35 */
+					};
+				};
+			};
+
+			/* node '/soc/clock@44052000/rtcclock' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:95 */
+			rtcclock: rtcclock {
+				compatible = "microchip,pic32cz-ca-rtc"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:96 */
+				#clock-cells = < 0x1 >;                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:97 */
+			};
+
+			/* node '/soc/clock@44052000/xosc32k' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:100 */
+			xosc32k: xosc32k {
+				compatible = "microchip,pic32cz-ca-xosc32k"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:101 */
+			};
+
+			/* node '/soc/clock@44052000/gclkgen' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:104 */
+			gclkgen: gclkgen {
+				compatible = "microchip,pic32cz-ca-gclkgen"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:145 */
+
+				/* node '/soc/clock@44052000/gclkgen/gclkgen0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:147 */
+				gclkgen0 {
+					subsystem = < 0x1bffff00 >;   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:148 */
+					gclkgen-div-factor = < 0x1 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:149 */
+					gclkgen-src = "pll0-clkout0"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:150 */
+					gclkgen-en = < 0x1 >;         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:151 */
+				};
+
+				/* node '/soc/clock@44052000/gclkgen/gclkgen1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:156 */
+				gclkgen1 {
+					subsystem = < 0x1bffff01 >;   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:157 */
+					gclkgen-div-factor = < 0x5 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:158 */
+					gclkgen-src = "pll0-clkout0"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:159 */
+					gclkgen-en = < 0x1 >;         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:160 */
+				};
+
+				/* node '/soc/clock@44052000/gclkgen/gclkgen2' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:167 */
+				gclkgen2 {
+					subsystem = < 0x1bffff02 >;   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:168 */
+					gclkgen-div-factor = < 0x3 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:169 */
+					gclkgen-src = "pll0-clkout0"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:170 */
+					gclkgen-en = < 0x1 >;         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:171 */
+				};
+
+				/* node '/soc/clock@44052000/gclkgen/gclkgen3' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:40 */
+				gclkgen3 {
+					subsystem = < 0x1bffff03 >;   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:41 */
+					gclkgen-div-factor = < 0x1 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:42 */
+					gclkgen-src = "pll1-clkout2"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:43 */
+					gclkgen-en = < 0x1 >;         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:44 */
+				};
+			};
+
+			/* node '/soc/clock@44052000/gclkperiph' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:108 */
+			gclkperiph: gclkperiph {
+				compatible = "microchip,pic32cz-ca-gclkperiph"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:176 */
+				#clock-cells = < 0x1 >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:177 */
+				phandle = < 0x4 >;                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:184 */
+
+				/* node '/soc/clock@44052000/gclkperiph/sercom0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:179 */
+				sercom0 {
+					subsystem = < 0x1fffd519 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:180 */
+					gclkperiph-src = "gclk1";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:181 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:182 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/can0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:185 */
+				can0 {
+					subsystem = < 0x1fffee2f >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:186 */
+					gclkperiph-src = "gclk2";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:187 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:188 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/can1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:191 */
+				can1 {
+					subsystem = < 0x1fffef30 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:192 */
+					gclkperiph-src = "gclk2";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:193 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:194 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/can2' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:197 */
+				can2 {
+					subsystem = < 0x1ffff031 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:198 */
+					gclkperiph-src = "gclk2";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:199 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:200 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/can3' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:203 */
+				can3 {
+					subsystem = < 0x1ffff132 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:204 */
+					gclkperiph-src = "gclk2";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:205 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:206 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/can4' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:209 */
+				can4 {
+					subsystem = < 0x1ffff233 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:210 */
+					gclkperiph-src = "gclk2";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:211 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:212 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/can5' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:215 */
+				can5 {
+					subsystem = < 0x1ffff334 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:216 */
+					gclkperiph-src = "gclk2";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:217 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:218 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/gmac_tx' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:49 */
+				gmac_tx {
+					subsystem = < 0x1ffff635 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:50 */
+					gclkperiph-src = "gclk3";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:51 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:52 */
+				};
+
+				/* node '/soc/clock@44052000/gclkperiph/gmac_tsu' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:62 */
+				gmac_tsu {
+					subsystem = < 0x1ffff736 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:63 */
+					gclkperiph-src = "gclk3";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:64 */
+					gclkperiph-en = < 0x1 >;    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:65 */
+				};
+			};
+
+			/* node '/soc/clock@44052000/mclkdomain' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:113 */
+			mclkdomain: mclkdomain {
+				compatible = "microchip,pic32cz-ca-mclkdomain"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:223 */
+
+				/* node '/soc/clock@44052000/mclkdomain/mclkcpu' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:225 */
+				mclkcpu {
+					subsystem = < 0x23ffff00 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:226 */
+					mclk-div = < 0x1 >;         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:227 */
+				};
+
+				/* node '/soc/clock@44052000/mclkdomain/mclkperiph' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:230 */
+				mclkperiph {
+					subsystem = < 0x23ffff01 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:231 */
+					mclk-div = < 0x1 >;         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:232 */
+				};
+			};
+
+			/* node '/soc/clock@44052000/mclkperiph' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:117 */
+			mclkperiph: mclkperiph {
+				compatible = "microchip,pic32cz-ca-mclkperiph"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:237 */
+				#clock-cells = < 0x1 >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:238 */
+				phandle = < 0x2 >;                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:39 */
+
+				/* node '/soc/clock@44052000/mclkperiph/sercom0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:240 */
+				sercom0 {
+					subsystem = < 0x2407ff1d >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:241 */
+					mclk-en = < 0x1 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:242 */
+				};
+
+				/* node '/soc/clock@44052000/mclkperiph/can0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:245 */
+				can0 {
+					subsystem = < 0x24163f36 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:246 */
+					mclk-en = < 0x1 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:247 */
+				};
+
+				/* node '/soc/clock@44052000/mclkperiph/can1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:250 */
+				can1 {
+					subsystem = < 0x24167f37 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:251 */
+					mclk-en = < 0x1 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:252 */
+				};
+
+				/* node '/soc/clock@44052000/mclkperiph/can2' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:255 */
+				can2 {
+					subsystem = < 0x2416bf38 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:256 */
+					mclk-en = < 0x1 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:257 */
+				};
+
+				/* node '/soc/clock@44052000/mclkperiph/can3' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:260 */
+				can3 {
+					subsystem = < 0x2416ff39 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:261 */
+					mclk-en = < 0x1 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:262 */
+				};
+
+				/* node '/soc/clock@44052000/mclkperiph/can4' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:265 */
+				can4 {
+					subsystem = < 0x24173f3a >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:266 */
+					mclk-en = < 0x1 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:267 */
+				};
+
+				/* node '/soc/clock@44052000/mclkperiph/can5' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:270 */
+				can5 {
+					subsystem = < 0x24177f3b >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:271 */
+					mclk-en = < 0x1 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:272 */
+				};
+			};
+		};
+
+		/* node '/soc/pinctrl@44840000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:123 */
+		pinctrl: pinctrl@44840000 {
+			compatible = "microchip,port-g1-pinctrl"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:124 */
+			#address-cells = < 0x1 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:125 */
+			#size-cells = < 0x1 >;                    /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:126 */
+			ranges = < 0x44840000 0x44840000 0x380 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:127 */
+
+			/* node '/soc/pinctrl@44840000/gpio@44840000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:129 */
+			porta: gpio@44840000 {
+				compatible = "microchip,port-g1-gpio"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:130 */
+				reg = < 0x44840000 0x80 >;             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:131 */
+				gpio-controller;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:132 */
+				#gpio-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:133 */
+				#microchip,pin-cells = < 0x2 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:134 */
+				status = "okay";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:278 */
+				phandle = < 0x16 >;                    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:93 */
+			};
+
+			/* node '/soc/pinctrl@44840000/gpio@44840080' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:138 */
+			portb: gpio@44840080 {
+				compatible = "microchip,port-g1-gpio"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:139 */
+				reg = < 0x44840080 0x80 >;             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:140 */
+				gpio-controller;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:141 */
+				#gpio-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:142 */
+				#microchip,pin-cells = < 0x2 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:143 */
+				status = "okay";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:282 */
+				phandle = < 0x19 >;                    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:37 */
+			};
+
+			/* node '/soc/pinctrl@44840000/gpio@44840100' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:147 */
+			portc: gpio@44840100 {
+				compatible = "microchip,port-g1-gpio"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:148 */
+				reg = < 0x44840100 0x80 >;             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:149 */
+				gpio-controller;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:150 */
+				#gpio-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:151 */
+				#microchip,pin-cells = < 0x2 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:152 */
+				status = "okay";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:286 */
+			};
+
+			/* node '/soc/pinctrl@44840000/gpio@44840180' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:156 */
+			portd: gpio@44840180 {
+				compatible = "microchip,port-g1-gpio"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:157 */
+				reg = < 0x44840180 0x80 >;             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:158 */
+				gpio-controller;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:159 */
+				#gpio-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:160 */
+				#microchip,pin-cells = < 0x2 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:161 */
+				status = "okay";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:17 */
+				phandle = < 0x18 >;                    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:102 */
+			};
+
+			/* node '/soc/pinctrl@44840000/gpio@44840200' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:80 */
+			porte: gpio@44840200 {
+				compatible = "microchip,port-g1-gpio"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:81 */
+				reg = < 0x44840200 0x80 >;             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:82 */
+				gpio-controller;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:83 */
+				#gpio-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:84 */
+				#microchip,pin-cells = < 0x2 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:85 */
+				status = "okay";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:21 */
+				phandle = < 0x17 >;                    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:96 */
+			};
+
+			/* node '/soc/pinctrl@44840000/gpio@44840280' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:89 */
+			portf: gpio@44840280 {
+				compatible = "microchip,port-g1-gpio"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:90 */
+				reg = < 0x44840280 0x80 >;             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:91 */
+				gpio-controller;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:92 */
+				#gpio-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:93 */
+				#microchip,pin-cells = < 0x2 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:94 */
+				status = "disabled";                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:95 */
+			};
+
+			/* node '/soc/pinctrl@44840000/gpio@44840300' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:98 */
+			portg: gpio@44840300 {
+				compatible = "microchip,port-g1-gpio"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:99 */
+				reg = < 0x44840300 0x80 >;             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:100 */
+				gpio-controller;                       /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:101 */
+				#gpio-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:102 */
+				#microchip,pin-cells = < 0x2 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:103 */
+				status = "disabled";                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:104 */
+			};
+
+			/* node '/soc/pinctrl@44840000/sercom0_uart_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:15 */
+			sercom0_uart_default: sercom0_uart_default {
+				phandle = < 0x11 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:393 */
+
+				/* node '/soc/pinctrl@44840000/sercom0_uart_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:16 */
+				group1 {
+					pinmux = < 0x3202 >,
+					         < 0x3232 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:17 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/can0_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:26 */
+			can0_default: can0_default {
+				phandle = < 0x5 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:313 */
+
+				/* node '/soc/pinctrl@44840000/can0_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:27 */
+				group1 {
+					pinmux = < 0x7252 >,
+					         < 0x7242 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:28 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/can1_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:35 */
+			can1_default: can1_default {
+				phandle = < 0x7 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:330 */
+
+				/* node '/soc/pinctrl@44840000/can1_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:36 */
+				group1 {
+					pinmux = < 0x7272 >,
+					         < 0x7262 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:37 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/can2_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:42 */
+			can2_default: can2_default {
+				phandle = < 0x9 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:341 */
+
+				/* node '/soc/pinctrl@44840000/can2_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:43 */
+				group1 {
+					pinmux = < 0x73a2 >,
+					         < 0x7392 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:44 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/can3_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:49 */
+			can3_default: can3_default {
+				phandle = < 0xb >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:352 */
+
+				/* node '/soc/pinctrl@44840000/can3_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:50 */
+				group1 {
+					pinmux = < 0x72d3 >,
+					         < 0x73d2 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:51 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/can4_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:56 */
+			can4_default: can4_default {
+				phandle = < 0xd >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:363 */
+
+				/* node '/soc/pinctrl@44840000/can4_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:57 */
+				group1 {
+					pinmux = < 0x73f0 >,
+					         < 0x73e0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:58 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/can5_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:63 */
+			can5_default: can5_default {
+				phandle = < 0xf >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:374 */
+
+				/* node '/soc/pinctrl@44840000/can5_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:64 */
+				group1 {
+					pinmux = < 0x7350 >,
+					         < 0x7373 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:65 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/gmac_default' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:88 */
+			gmac_default: gmac_default {
+				phandle = < 0x13 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:87 */
+
+				/* node '/soc/pinctrl@44840000/gmac_default/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:89 */
+				group1 {
+					pinmux = < 0xa200 >,
+					         < 0xa210 >,
+					         < 0xa220 >,
+					         < 0xa250 >,
+					         < 0xa260 >,
+					         < 0xa223 >,
+					         < 0xa233 >,
+					         < 0xa243 >,
+					         < 0xa263 >,
+					         < 0xa273 >,
+					         < 0xa283 >,
+					         < 0xa293 >,
+					         < 0xa2a3 >,
+					         < 0xa2b3 >,
+					         < 0xb2c3 >,
+					         < 0xa2e3 >,
+					         < 0xa2f3 >,
+					         < 0xa303 >,
+					         < 0xa313 >,
+					         < 0xa323 >,
+					         < 0xa333 >,
+					         < 0xa343 >,
+					         < 0xa353 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:90 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/gmac_txck_mii' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:117 */
+			gmac_txck_mii: gmac_txck_mii {
+				phandle = < 0x14 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:88 */
+
+				/* node '/soc/pinctrl@44840000/gmac_txck_mii/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:118 */
+				group1 {
+					pinmux = < 0xa253 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:119 */
+				};
+			};
+
+			/* node '/soc/pinctrl@44840000/gmac_txck_gmii' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:124 */
+			gmac_txck_gmii: gmac_txck_gmii {
+				phandle = < 0x15 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:89 */
+
+				/* node '/soc/pinctrl@44840000/gmac_txck_gmii/group1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:125 */
+				group1 {
+					pinmux = < 0xb253 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-pinctrl.dtsi:126 */
+				};
+			};
+		};
+
+		/* node '/soc/dmac@44850000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:166 */
+		dmac: dmac@44850000 {
+			compatible = "microchip,dmac-g3-dma"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:167 */
+			reg = < 0x44850000 0x54c >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:168 */
+			interrupts = < 0x2a 0x0 >,
+			             < 0x29 0x0 >,
+			             < 0x28 0x0 >,
+			             < 0x27 0x0 >;            /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:169 */
+			interrupt-names = "prio-0",
+			                  "prio-1",
+			                  "prio-2",
+			                  "prio-3";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:170 */
+			clocks = < &mclkperiph 0x24063f16 >;  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:171 */
+			clock-names = "mclk";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:172 */
+			dma-channels = < 0x10 >;              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:173 */
+			#dma-cells = < 0x2 >;                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:174 */
+			status = "okay";                      /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:399 */
+		};
+
+		/* node '/soc/can@45060000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:178 */
+		can0: can@45060000 {
+			compatible = "microchip,pic32cz-can";                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:179 */
+			interrupts = < 0xc2 0x0 >;                             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:182 */
+			interrupt-names = "int0";                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:183 */
+			clocks = < &mclkperiph 0x24163f36 >,
+			         < &gclkperiph 0x1fffee2f >;                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:184 */
+			clock-names = "mclk",
+			              "gclk";                                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:186 */
+			bosch,mram-cfg = < 0x0 0x1c 0x8 0x3 0x3 0x0 0x1 0x1 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:187 */
+			status = "okay";                                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:310 */
+			reg = < 0x45060000 0x100 >,
+			      < 0x200fe000 0x1000 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:311 */
+			reg-names = "m_can",
+			            "message_ram";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:312 */
+			pinctrl-0 = < &can0_default >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:313 */
+			pinctrl-names = "default";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:314 */
+			phys = < &can_phy0 >;                                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:315 */
+			bitrate = < 0xf4240 >;                                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:316 */
+			sample-point = < 0x320 >;                              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:317 */
+			bitrate-data = < 0x7a1200 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:318 */
+			sample-point-data = < 0x320 >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:319 */
+		};
+
+		/* node '/soc/can@46060000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:191 */
+		can1: can@46060000 {
+			compatible = "microchip,pic32cz-can";                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:192 */
+			interrupts = < 0xc3 0x0 >;                             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:195 */
+			interrupt-names = "int0";                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:196 */
+			clocks = < &mclkperiph 0x24167f37 >,
+			         < &gclkperiph 0x1fffef30 >;                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:197 */
+			clock-names = "mclk",
+			              "gclk";                                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:199 */
+			bosch,mram-cfg = < 0x0 0x1c 0x8 0x3 0x3 0x0 0x1 0x1 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:200 */
+			reg = < 0x46060000 0x100 >,
+			      < 0x200fb000 0x1000 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:328 */
+			reg-names = "m_can",
+			            "message_ram";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:329 */
+			pinctrl-0 = < &can1_default >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:330 */
+			pinctrl-names = "default";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:331 */
+			phys = < &can_phy1 >;                                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:332 */
+			bitrate = < 0xf4240 >;                                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:333 */
+			sample-point = < 0x320 >;                              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:334 */
+			status = "okay";                                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:26 */
+		};
+
+		/* node '/soc/can@46062000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:204 */
+		can2: can@46062000 {
+			compatible = "microchip,pic32cz-can";                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:205 */
+			interrupts = < 0xc4 0x0 >;                             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:208 */
+			interrupt-names = "int0";                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:209 */
+			clocks = < &mclkperiph 0x2416bf38 >,
+			         < &gclkperiph 0x1ffff031 >;                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:210 */
+			clock-names = "mclk",
+			              "gclk";                                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:212 */
+			bosch,mram-cfg = < 0x0 0x1c 0x8 0x3 0x3 0x0 0x1 0x1 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:213 */
+			reg = < 0x46062000 0x100 >,
+			      < 0x200fc000 0x1000 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:339 */
+			reg-names = "m_can",
+			            "message_ram";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:340 */
+			pinctrl-0 = < &can2_default >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:341 */
+			pinctrl-names = "default";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:342 */
+			phys = < &can_phy2 >;                                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:343 */
+			bitrate = < 0xf4240 >;                                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:344 */
+			sample-point = < 0x320 >;                              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:345 */
+			status = "okay";                                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:30 */
+		};
+
+		/* node '/soc/can@45860000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:217 */
+		can3: can@45860000 {
+			compatible = "microchip,pic32cz-can";                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:218 */
+			interrupts = < 0xc5 0x0 >;                             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:221 */
+			interrupt-names = "int0";                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:222 */
+			clocks = < &mclkperiph 0x2416ff39 >,
+			         < &gclkperiph 0x1ffff132 >;                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:223 */
+			clock-names = "mclk",
+			              "gclk";                                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:225 */
+			bosch,mram-cfg = < 0x0 0x1c 0x8 0x3 0x3 0x0 0x1 0x1 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:226 */
+			reg = < 0x45860000 0x100 >,
+			      < 0x200fd000 0x1000 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:350 */
+			reg-names = "m_can",
+			            "message_ram";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:351 */
+			pinctrl-0 = < &can3_default >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:352 */
+			pinctrl-names = "default";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:353 */
+			phys = < &can_phy3 >;                                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:354 */
+			bitrate = < 0xf4240 >;                                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:355 */
+			sample-point = < 0x320 >;                              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:356 */
+			status = "okay";                                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:34 */
+		};
+
+		/* node '/soc/can@45062000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:230 */
+		can4: can@45062000 {
+			compatible = "microchip,pic32cz-can";                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:231 */
+			interrupts = < 0xc6 0x0 >;                             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:234 */
+			interrupt-names = "int0";                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:235 */
+			clocks = < &mclkperiph 0x24173f3a >,
+			         < &gclkperiph 0x1ffff233 >;                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:236 */
+			clock-names = "mclk",
+			              "gclk";                                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:238 */
+			bosch,mram-cfg = < 0x0 0x1c 0x8 0x3 0x3 0x0 0x1 0x1 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:239 */
+			status = "disabled";                                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:360 */
+			reg = < 0x45062000 0x100 >,
+			      < 0x200fa000 0x1000 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:361 */
+			reg-names = "m_can",
+			            "message_ram";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:362 */
+			pinctrl-0 = < &can4_default >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:363 */
+			pinctrl-names = "default";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:364 */
+			phys = < &can_phy4 >;                                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:365 */
+			bitrate = < 0xf4240 >;                                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:366 */
+			sample-point = < 0x320 >;                              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:367 */
+		};
+
+		/* node '/soc/can@46860000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:243 */
+		can5: can@46860000 {
+			compatible = "microchip,pic32cz-can";                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:244 */
+			interrupts = < 0xc7 0x0 >;                             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:247 */
+			interrupt-names = "int0";                              /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:248 */
+			clocks = < &mclkperiph 0x24177f3b >,
+			         < &gclkperiph 0x1ffff334 >;                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:249 */
+			clock-names = "mclk",
+			              "gclk";                                  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:251 */
+			bosch,mram-cfg = < 0x0 0x1c 0x8 0x3 0x3 0x0 0x1 0x1 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:252 */
+			reg = < 0x46860000 0x100 >,
+			      < 0x200ff000 0x1000 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:372 */
+			reg-names = "m_can",
+			            "message_ram";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:373 */
+			pinctrl-0 = < &can5_default >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:374 */
+			pinctrl-names = "default";                             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:375 */
+			phys = < &can_phy5 >;                                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:376 */
+			bitrate = < 0xf4240 >;                                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:377 */
+			sample-point = < 0x320 >;                              /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:378 */
+			bitrate-data = < 0x7a1200 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:379 */
+			sample-point-data = < 0x320 >;                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:380 */
+			status = "disabled";                                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:39 */
+		};
+
+		/* node '/soc/sercom@45800000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:256 */
+		sercom2: sercom@45800000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:257 */
+			reg = < 0x45800000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:258 */
+			interrupts = < 0x45 0x0 >,
+			             < 0x46 0x0 >,
+			             < 0x47 0x0 >,
+			             < 0x48 0x0 >,
+			             < 0x49 0x0 >,
+			             < 0x4a 0x0 >,
+			             < 0x4b 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:259 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:260 */
+			clocks = < &mclkperiph 0x24107f1f >,
+			         < &gclkperiph 0x1fffd71b >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:261 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:263 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:264 */
+		};
+
+		/* node '/soc/sercom@45802000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:267 */
+		sercom3: sercom@45802000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:268 */
+			reg = < 0x45802000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:269 */
+			interrupts = < 0x4c 0x0 >,
+			             < 0x4d 0x0 >,
+			             < 0x4e 0x0 >,
+			             < 0x4f 0x0 >,
+			             < 0x50 0x0 >,
+			             < 0x51 0x0 >,
+			             < 0x52 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:270 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:271 */
+			clocks = < &mclkperiph 0x2410bf20 >,
+			         < &gclkperiph 0x1fffd81c >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:272 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:274 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:275 */
+		};
+
+		/* node '/soc/sercom@46000000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:278 */
+		sercom0: sercom@46000000 {
+			reg = < 0x46000000 0x36 >;               /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:280 */
+			interrupts = < 0x37 0x0 >,
+			             < 0x38 0x0 >,
+			             < 0x39 0x0 >,
+			             < 0x3a 0x0 >,
+			             < 0x3b 0x0 >,
+			             < 0x3c 0x0 >,
+			             < 0x3d 0x0 >;               /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:281 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";               /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:282 */
+			clocks = < &mclkperiph 0x2407ff1d >,
+			         < &gclkperiph 0x1fffd519 >;     /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:283 */
+			clock-names = "mclk",
+			              "gclk";                    /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:285 */
+			compatible = "microchip,sercom-g1-uart"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:384 */
+			#address-cells = < 0x1 >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:385 */
+			#size-cells = < 0x0 >;                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:386 */
+			current-speed = < 0x1c200 >;             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:387 */
+			data-bits = < 0x8 >;                     /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:388 */
+			parity = "none";                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:389 */
+			stop-bits = "1";                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:390 */
+			rxpo = < 0x3 >;                          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:391 */
+			txpo = < 0x0 >;                          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:392 */
+			pinctrl-0 = < &sercom0_uart_default >;   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:393 */
+			pinctrl-names = "default";               /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:394 */
+			status = "okay";                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:395 */
+		};
+
+		/* node '/soc/sercom@46002000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:289 */
+		sercom1: sercom@46002000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:290 */
+			reg = < 0x46002000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:291 */
+			interrupts = < 0x3e 0x0 >,
+			             < 0x3f 0x0 >,
+			             < 0x40 0x0 >,
+			             < 0x41 0x0 >,
+			             < 0x42 0x0 >,
+			             < 0x43 0x0 >,
+			             < 0x44 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:292 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:293 */
+			clocks = < &mclkperiph 0x24103f1e >,
+			         < &gclkperiph 0x1fffd61a >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:294 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:296 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:297 */
+		};
+
+		/* node '/soc/sercom@45000000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:11 */
+		sercom7: sercom@45000000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:12 */
+			reg = < 0x45000000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:13 */
+			interrupts = < 0x68 0x0 >,
+			             < 0x69 0x0 >,
+			             < 0x6a 0x0 >,
+			             < 0x6b 0x0 >,
+			             < 0x6c 0x0 >,
+			             < 0x6d 0x0 >,
+			             < 0x6e 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:14 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:15 */
+			clocks = < &mclkperiph 0x2411bf24 >,
+			         < &gclkperiph 0x1fffdc20 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:16 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:18 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:19 */
+		};
+
+		/* node '/soc/sercom@45002000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:22 */
+		sercom8: sercom@45002000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:23 */
+			reg = < 0x45002000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:24 */
+			interrupts = < 0x6f 0x0 >,
+			             < 0x70 0x0 >,
+			             < 0x71 0x0 >,
+			             < 0x72 0x0 >,
+			             < 0x73 0x0 >,
+			             < 0x74 0x0 >,
+			             < 0x75 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:25 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:26 */
+			clocks = < &mclkperiph 0x2411ff25 >,
+			         < &gclkperiph 0x1fffdd21 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:27 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:29 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:30 */
+		};
+
+		/* node '/soc/sercom@45004000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:33 */
+		sercom9: sercom@45004000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:34 */
+			reg = < 0x45004000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:35 */
+			interrupts = < 0x76 0x0 >,
+			             < 0x77 0x0 >,
+			             < 0x78 0x0 >,
+			             < 0x79 0x0 >,
+			             < 0x7a 0x0 >,
+			             < 0x7b 0x0 >,
+			             < 0x7c 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:36 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:37 */
+			clocks = < &mclkperiph 0x24123f26 >,
+			         < &gclkperiph 0x1fffde22 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:38 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:40 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:41 */
+		};
+
+		/* node '/soc/sercom@45804000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:44 */
+		sercom5: sercom@45804000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:45 */
+			reg = < 0x45804000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:46 */
+			interrupts = < 0x5a 0x0 >,
+			             < 0x5b 0x0 >,
+			             < 0x5c 0x0 >,
+			             < 0x5d 0x0 >,
+			             < 0x5e 0x0 >,
+			             < 0x5f 0x0 >,
+			             < 0x60 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:47 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:48 */
+			clocks = < &mclkperiph 0x24113f22 >,
+			         < &gclkperiph 0x1fffda1e >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:49 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:51 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:52 */
+		};
+
+		/* node '/soc/sercom@45806000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:55 */
+		sercom6: sercom@45806000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:56 */
+			reg = < 0x45806000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:57 */
+			interrupts = < 0x61 0x0 >,
+			             < 0x62 0x0 >,
+			             < 0x63 0x0 >,
+			             < 0x64 0x0 >,
+			             < 0x65 0x0 >,
+			             < 0x66 0x0 >,
+			             < 0x67 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:58 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:59 */
+			clocks = < &mclkperiph 0x24117f23 >,
+			         < &gclkperiph 0x1fffdb1f >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:60 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:62 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:63 */
+		};
+
+		/* node '/soc/sercom@46004000' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:66 */
+		sercom4: sercom@46004000 {
+			compatible = "microchip,sercom-g1";  /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:67 */
+			reg = < 0x46004000 0x36 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:68 */
+			interrupts = < 0x53 0x0 >,
+			             < 0x54 0x0 >,
+			             < 0x55 0x0 >,
+			             < 0x56 0x0 >,
+			             < 0x57 0x0 >,
+			             < 0x58 0x0 >,
+			             < 0x59 0x0 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:69 */
+			interrupt-names = "error",
+			                  "rxbrk",
+			                  "dre",
+			                  "txc",
+			                  "rxc",
+			                  "rxs",
+			                  "ctsic";           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:70 */
+			clocks = < &mclkperiph 0x2410ff21 >,
+			         < &gclkperiph 0x1fffd91d >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:71 */
+			clock-names = "mclk",
+			              "gclk";                /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:73 */
+			status = "disabled";                 /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca_208.dtsi:74 */
+		};
+
+		/* node '/soc/ethernet@45070000' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:71 */
+		gmac: ethernet@45070000 {
+			compatible = "microchip,pic32cz-eth";           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:72 */
+			reg = < 0x45070000 0x2000 >;                    /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:74 */
+			interrupts = < 0xca 0x0 >;                      /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:76 */
+			interrupt-names = "gmac";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:77 */
+			num-queues = < 0x1 >;                           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:78 */
+			clocks = < &mclkperiph 0x24203f3c >,
+			         < &mclkperiph 0x24207f3d >;            /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:79 */
+			clock-names = "mclk-ahb",
+			              "mclk-apb";                       /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:81 */
+			phy-connection-type = "gmii";                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:82 */
+			phy-handle = < &eth_phy >;                      /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:83 */
+			local-mac-address = [ 02 4D 43 41 4E 01 ];      /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:85 */
+			pinctrl-0 = < &gmac_default >;                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:87 */
+			pinctrl-1 = < &gmac_txck_mii >;                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:88 */
+			pinctrl-2 = < &gmac_txck_gmii >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:89 */
+			pinctrl-names = "default",
+			                "mii",
+			                "gmii";                         /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:90 */
+			txclk-sel-gpios = < &porta 0x16 0x0 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:93 */
+			phy-reset-gpios = < &porte 0x7 0x1 >;           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:96 */
+			phy-strap-gpios = < &portd 0xb 0x0 >,
+			                  < &portd 0xa 0x0 >,
+			                  < &portd 0x7 0x0 >,
+			                  < &portd 0x6 0x0 >,
+			                  < &porta 0x5 0x0 >,
+			                  < &portd 0xc 0x0 >;           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:102 */
+			phy-strap-values = < 0x1 0x0 0x0 0x0 0x0 0x0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:104 */
+			status = "okay";                                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:5 */
+		};
+	};
+
+	/* node '/cpus' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:12 */
+	cpus {
+		#address-cells = < 0x1 >; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:13 */
+		#size-cells = < 0x0 >;    /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:14 */
+
+		/* node '/cpus/cpu@0' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:16 */
+		cpu0: cpu@0 {
+			device_type = "cpu";             /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:17 */
+			compatible = "arm,cortex-m7";    /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:18 */
+			reg = < 0x0 >;                   /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:19 */
+			#address-cells = < 0x1 >;        /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:20 */
+			#size-cells = < 0x1 >;           /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:21 */
+			clock-frequency = < 0xe4e1c00 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:104 */
+
+			/* node '/cpus/cpu@0/mpu@e000ed90' defined in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:23 */
+			mpu: mpu@e000ed90 {
+				compatible = "arm,armv7m-mpu"; /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:24 */
+				reg = < 0xe000ed90 0x40 >;     /* in zephyr\dts\arm\microchip\pic32c\pic32cz_ca\common\pic32cz_ca.dtsi:25 */
+			};
+		};
+	};
+
+	/* node '/leds' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:33 */
+	leds {
+		compatible = "gpio-leds"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:34 */
+
+		/* node '/leds/led_0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:36 */
+		led0: led_0 {
+			gpios = < &portb 0x1f 0x0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:37 */
+			label = "User LED (PB31)";   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:38 */
+		};
+	};
+
+	/* node '/can-phy0' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:48 */
+	can_phy0: can-phy0 {
+		compatible = "can-transceiver-gpio"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:49 */
+		standby-gpios = < &portb 0xb 0x0 >;  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:50 */
+		max-bitrate = < 0x7a1200 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:51 */
+		#phy-cells = < 0x0 >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:52 */
+		phandle = < 0x6 >;                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:315 */
+	};
+
+	/* node '/can-phy1' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:55 */
+	can_phy1: can-phy1 {
+		compatible = "can-transceiver-gpio"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:56 */
+		standby-gpios = < &portb 0xa 0x0 >;  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:57 */
+		max-bitrate = < 0x7a1200 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:58 */
+		#phy-cells = < 0x0 >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:59 */
+		phandle = < 0x8 >;                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:332 */
+	};
+
+	/* node '/can-phy2' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:61 */
+	can_phy2: can-phy2 {
+		compatible = "can-transceiver-gpio"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:62 */
+		standby-gpios = < &portb 0x6 0x0 >;  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:63 */
+		max-bitrate = < 0x7a1200 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:64 */
+		#phy-cells = < 0x0 >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:65 */
+		phandle = < 0xa >;                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:343 */
+	};
+
+	/* node '/can-phy3' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:67 */
+	can_phy3: can-phy3 {
+		compatible = "can-transceiver-gpio"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:68 */
+		standby-gpios = < &portb 0x15 0x0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:69 */
+		max-bitrate = < 0x7a1200 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:70 */
+		#phy-cells = < 0x0 >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:71 */
+		phandle = < 0xc >;                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:354 */
+	};
+
+	/* node '/can-phy4' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:73 */
+	can_phy4: can-phy4 {
+		compatible = "can-transceiver-gpio"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:74 */
+		standby-gpios = < &porta 0x1c 0x0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:75 */
+		max-bitrate = < 0x7a1200 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:76 */
+		#phy-cells = < 0x0 >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:77 */
+		phandle = < 0xe >;                   /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:365 */
+	};
+
+	/* node '/can-phy5' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:79 */
+	can_phy5: can-phy5 {
+		compatible = "can-transceiver-gpio"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:80 */
+		standby-gpios = < &porta 0x18 0x0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:81 */
+		max-bitrate = < 0x7a1200 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:82 */
+		#phy-cells = < 0x0 >;                /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:83 */
+		phandle = < 0x10 >;                  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can.dts:376 */
+	};
+
+	/* node '/mdio' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:115 */
+	eth_mdio: mdio {
+		compatible = "zephyr,mdio-gpio"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:116 */
+		#address-cells = < 0x1 >;        /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:117 */
+		#size-cells = < 0x0 >;           /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:118 */
+		mdc-gpios = < &porta 0x3 0x0 >;  /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:119 */
+		mdio-gpios = < &porta 0x4 0x0 >; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:120 */
+		status = "okay";                 /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:9 */
+
+		/* node '/mdio/ethernet-phy@3' defined in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:124 */
+		eth_phy: ethernet-phy@3 {
+			compatible = "ethernet-phy"; /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:125 */
+			reg = < 0x3 >;               /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:126 */
+			status = "okay";             /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\app\app.overlay:13 */
+			phandle = < 0x12 >;          /* in ..\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\boards\microchip\mega_can\mega_can-gmac.dtsi:83 */
+		};
+	};
+};

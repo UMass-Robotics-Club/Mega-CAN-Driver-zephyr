@@ -1,0 +1,59 @@
+cmake:
+  application:
+    configuration-dir: 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest'
+    source-dir: 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest'
+  board:
+    name: 'mega_can'
+    path:
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can'
+    qualifiers: 'pic32cz8110ca80208'
+    revision: ''
+  devicetree:
+    bindings-dirs:
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/module/dts/bindings'
+     - 'C:/zephyr/zephyr/dts/bindings'
+    files:
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can.dts'
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/app.overlay'
+    include-dirs:
+     - 'C:/zephyr/modules/hal/microchip/include'
+     - 'C:/zephyr/modules/hal/microchip/dts'
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/module/dts'
+     - 'C:/zephyr/zephyr/include'
+     - 'C:/zephyr/zephyr/include/zephyr'
+     - 'C:/zephyr/zephyr/dts/common'
+     - 'C:/zephyr/zephyr/dts/vendor'
+     - 'C:/zephyr/zephyr/dts/rx'
+     - 'C:/zephyr/zephyr/dts/x86'
+     - 'C:/zephyr/zephyr/dts/xtensa'
+     - 'C:/zephyr/zephyr/dts/sparc'
+     - 'C:/zephyr/zephyr/dts/riscv'
+     - 'C:/zephyr/zephyr/dts/posix'
+     - 'C:/zephyr/zephyr/dts/arm64'
+     - 'C:/zephyr/zephyr/dts/arm'
+     - 'C:/zephyr/zephyr/dts/arc'
+     - 'C:/zephyr/zephyr/dts'
+    user-files:
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/app.overlay'
+  kconfig:
+    extra-user-files:
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/lite.conf'
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/exp_b.conf'
+    files:
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can_defconfig'
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/prj.conf'
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/lite.conf'
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/exp_b.conf'
+    user-files:
+     - 'C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/prj.conf'
+  toolchain:
+    name: 'zephyr'
+    path: 'C:/Users/jonny/zephyr-sdk-1.0.1'
+  zephyr:
+    version: '4.4.99'
+    zephyr-base: 'C:/zephyr/zephyr'
+version: '0.1.0'
+west:
+  command: 'C:\zephyr\.venv\Scripts\west build -p auto -b mega_can C:\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\ethtest -d C:\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\ethtest\build_expB -- -DEXTRA_CONF_FILE=C:\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\ethtest\lite.conf;C:\Users\jonny\Projects\GIGE\CODE\Mega-CAN-Driver-zephyr\ethtest\exp_b.conf'
+  topdir: 'C:\zephyr'
+  version: '1.5.0'

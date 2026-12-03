@@ -1,0 +1,2 @@
+# Load Zephyr board defconfig descriptions.
+osource "C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/Kconfig.defconfig"

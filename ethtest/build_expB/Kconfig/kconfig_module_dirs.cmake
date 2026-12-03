@@ -1,0 +1,6 @@
+set(kconfig_env_dirs)
+list(APPEND kconfig_env_dirs ZEPHYR_CMSIS_MODULE_DIR=C:/zephyr/modules/hal/cmsis)
+list(APPEND kconfig_env_dirs ZEPHYR_CMSIS_6_MODULE_DIR=C:/zephyr/modules/hal/cmsis_6)
+list(APPEND kconfig_env_dirs ZEPHYR_HAL_MICROCHIP_MODULE_DIR=C:/zephyr/modules/hal/microchip)
+list(APPEND kconfig_env_dirs ZEPHYR_MBEDTLS_MODULE_DIR=C:/zephyr/modules/crypto/mbedtls)
+list(APPEND kconfig_env_dirs ZEPHYR_MEGA_CAN_MODULE_DIR=C:/Users/jonny/Projects/GIGE/CODE/Mega-CAN-Driver-zephyr/ethtest/../module)
