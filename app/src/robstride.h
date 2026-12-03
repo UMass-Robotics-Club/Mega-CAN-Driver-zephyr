@@ -57,7 +57,13 @@ enum rs_type {
 #define RS_DEFAULT_HOST_ID  0xFD
 
 /* Parameters (manual 3.3 table) */
-#define RS_PARAM_CAN_TIMEOUT 0x200C /* uint32, 20000 = 1 s (50 us units), 0 = off */
+/*
+ * canTimeout in the CAN single-parameter list (types 17/18): index 0x7028, uint32,
+ * 20000 = 1 s (50 us units), 0 = off (manual 4.1.14). NOT 0x200C: that is the same setting's
+ * index in the upper-computer parameter table, which types 17/18 do not reach (bench
+ * 2026-12-02: writing 0x200C read back 0). Type 18 is lost at power-off unless saved (type 22).
+ */
+#define RS_PARAM_CAN_TIMEOUT 0x7028
 #define RS_CAN_TIMEOUT_PER_MS 20U
 
 /* Feedback fault bits (type 2 ID bits 16..21, shifted down to bit 0).

@@ -49,6 +49,24 @@ static struct motor motors[PROTO_NUM_MOTORS] = {
 	{.dev = DEVICE_DT_GET(DT_NODELABEL(can3)), .bus = 3, .can_id = RS_DEFAULT_MOTOR_ID},
 };
 
+/*
+ * Per-slot joint soft limits on the commanded position (rad, motor encoder).
+ * The Jetson's p_des is clamped into [lo, hi] before it reaches the motor, so a bad
+ * command can never drive a joint into its end stop. Measured by hand on the bench
+ * (2026-12-02, docs/CAN_AND_LEG_BRINGUP.md): the leg on can2 is fully closed at 2.457
+ * and fully open at 4.309 rad; limits keep ~0.1 rad clear of each stop. Slots not yet
+ * measured keep the motor's own +-4 pi. Re-measure after any set-zero or remount.
+ */
+static const struct {
+	float lo;
+	float hi;
+} joint_limits[PROTO_NUM_MOTORS] = {
+	{-12.566f, 12.566f}, /* slot 0, can0: not measured */
+	{-12.566f, 12.566f}, /* slot 1, can1: not measured */
+	{2.56f, 4.21f},      /* slot 2, can2 (header CAN3): leg measured 2026-12-02 */
+	{-12.566f, 12.566f}, /* slot 3, can3: not measured */
+};
+
 /* Bus health for all six controllers (unused ones report zeros). */
 static const struct device *const bus_devs[PROTO_NUM_BUSES] = {
 	DEVICE_DT_GET(DT_NODELABEL(can0)), DEVICE_DT_GET(DT_NODELABEL(can1)),
@@ -99,8 +117,13 @@ static int send(struct motor *m, const struct rs_frame *rf)
 	};
 
 	memcpy(f.data, rf->data, rf->len);
-	/* async: returns once queued, so the four buses go out in parallel */
-	return can_send(m->dev, &f, K_MSEC(1), tx_done, NULL);
+	/*
+	 * async: returns once queued, so the four buses go out in parallel. K_NO_WAIT: a bus whose
+	 * TX slots are full (no motor ACKs, so the controller keeps retrying) must not stall the
+	 * others. With K_MSEC(1) and no motors, each tick took ~6 ms (bench 2026-12-02); now that
+	 * motor just misses this tick and is reported as not replying.
+	 */
+	return can_send(m->dev, &f, K_NO_WAIT, tx_done, NULL);
 }
 
 int motors_init(void)
@@ -169,8 +192,13 @@ void motors_apply(const struct proto_cmd_motor cmd[PROTO_NUM_MOTORS], bool armed
 				rs_build_enable(&rf, HOST_ID, m->can_id);
 				m->enabled = true;
 			} else {
+				float p = cmd[i].p_des;
+
+				p = (p < joint_limits[i].lo) ? joint_limits[i].lo : p;
+				p = (p > joint_limits[i].hi) ? joint_limits[i].hi : p;
+
 				const struct rs_command c = {
-					.p = cmd[i].p_des,
+					.p = p,
 					.v = cmd[i].v_des,
 					.kp = cmd[i].kp,
 					.kd = cmd[i].kd,

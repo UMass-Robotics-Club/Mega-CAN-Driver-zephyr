@@ -3,7 +3,9 @@
 Custom Zephyr board **`mega_can`** (based on Microchip's `pic32cz_ca80_cult`)
 that sets up CAN 0 and 5 and a UART console on **SERCOM0** to allow for bridged testing.
 
-**First time with the real board? Read [ON_BOARD_TESTING.md](ON_BOARD_TESTING.md)** (power-up checks, bring-up order, known schematic items).
+**Programming the board? Read [FLASHING_AND_DEBUG_GUIDE.md](docs/FLASHING_AND_DEBUG_GUIDE.md) first** (park the chip, then `python flash.py`; the old flash path silently corrupted the flash).
+
+**First time with the real board? Read [ON_BOARD_TESTING.md](docs/ON_BOARD_TESTING.md)** (power-up checks, bring-up order, known schematic items).
 
 ## Layout
 
@@ -20,7 +22,7 @@ mega-can-fw/
 ├── app/                           the real gateway firmware (not started yet)
 ├── udp_protocol/                  Jetson <-> board UDP protocol (Python) + fake board
 ├── flash.py                       program the image (then power-cycle to run)
-└── STATUS.md                      where the work stands
+└── docs/STATUS.md                      where the work stands
 ```
 
 ## Board: `mega_can`
@@ -89,6 +91,12 @@ flash.py ...`, or recreate the venv.
 
 
 ## How this board boots — IMPORTANT
+
+> **Update 2026-11-17 (V1 bring-up):** "programming works normally with the probe attached" is only true for a
+> **blank** chip, or with a probe that drives nRESET. With the Raspberry Pi Debug Probe on a chip that already
+> holds an app, SWD returns `FAULT ACK` unless the chip is parked first (`python bench\coldplug.py`), and the
+> old `flash.py` silently corrupted the flash (the chip erases 4 KiB but the DFP says 128 KiB). Use the new
+> `flash.py` (erase + verify) and read [FLASHING_AND_DEBUG_GUIDE.md](docs/FLASHING_AND_DEBUG_GUIDE.md).
 
 The **factory boot ROM halts at a `BKPT` when a debug probe is attached** (a
 hot-plug/debug feature: it hands control to the debugger instead of running the

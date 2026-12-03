@@ -51,6 +51,19 @@
 		gclkperiph-src = "gclk3";
 		gclkperiph-en = <1>;
 	};
+
+	/*
+	 * GMAC_TSU (GCLK channel 55). Found on the bench 2026-12-01: the ETH wrapper's
+	 * software reset (ETH_CTRLA.SWRST / ETH_SYNCB.SWRST) never completes unless this
+	 * channel is running ("ETH SWRST did not complete"). Enabling PCHCTRL[55] by hand
+	 * with the app running made the stuck reset finish at once. It shares the 125 MHz
+	 * generator 3 with GMAC_TX.
+	 */
+	gmac_tsu {
+		subsystem = <CLOCK_MCHP_GCLKPERIPH_ID_GMAC_TSU>;
+		gclkperiph-src = "gclk3";
+		gclkperiph-en = <1>;
+	};
 };
 
 / {

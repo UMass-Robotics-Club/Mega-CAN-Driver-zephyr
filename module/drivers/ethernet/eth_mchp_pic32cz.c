@@ -76,7 +76,7 @@ LOG_MODULE_REGISTER(eth_mchp_pic32cz, CONFIG_ETHERNET_LOG_LEVEL);
 #define GMAC_FRAME_SIZE_MAX (GMAC_MTU + 18)
 
 /* Memory alignment of the RX/TX Buffer Descriptor List */
-#define GMAC_DESC_ALIGNMENT 4
+#define GMAC_DESC_ALIGNMENT CONFIG_ETH_MCHP_PIC32CZ_DESC_ALIGN
 
 /* Total number of queues supported by GMAC hardware module */
 #define GMAC_QUEUE_NUM          DT_INST_PROP(0, num_queues)
@@ -331,7 +331,12 @@ static int gmac_queue_init(gmac_registers_t *gmac_regs, struct gmac_queue *queue
 	gmac_regs->GMAC_DCFGR =
 		/* Receive Buffer Size (defined in multiples of 64 bytes) */
 		GMAC_DCFGR_DRBS(CONFIG_NET_BUF_DATA_SIZE >> 6) | GMAC_DCFGR_RXBMS(3) |
-		GMAC_DCFGR_FBLDO_INCR4 | GMAC_DMA_QUEUE_FLAGS;
+#ifdef CONFIG_ETH_MCHP_PIC32CZ_DMA_BURST_SINGLE
+		ETH_DCFGR_FBLDO(1) | /* single transfers (experiment) */
+#else
+		GMAC_DCFGR_FBLDO_INCR4 |
+#endif
+		GMAC_DMA_QUEUE_FLAGS;
 	gmac_regs->GMAC_IER = GMAC_INT_EN_FLAGS;
 
 	queue->err_rx_queue_frames_dropped = 0U;
@@ -366,9 +371,16 @@ static void gmac_tx_completed(gmac_registers_t *gmac, struct gmac_queue *queue)
 		 "first buffer of a frame is not marked as own by GMAC");
 	while (tx_desc_list->tail != tx_desc_list->head) {
 		tx_desc = &tx_desc_list->buf_desc[tx_desc_list->tail];
-		tx_desc->status &= ~(GMAC_TXW1_LEN | GMAC_TXW1_LASTBUFFER | GMAC_TXW1_NOCRC |
-				     GMAC_TXW1_CHKSUMERR | GMAC_TXW1_LATECOLERR |
-				     GMAC_TXW1_TRANSERR | GMAC_TXW1_RETRYEXC | GMAC_TXW1_USED);
+		/* remember LASTBUFFER before the descriptor is recycled below */
+		bool last = (tx_desc->status & GMAC_TXW1_LASTBUFFER) != 0U;
+
+		/*
+		 * Recycle the descriptor as FREE = USED bit SET (only WRAP kept). The MAC stops at
+		 * the first descriptor with USED set; the old code cleared USED here, so after one
+		 * lap of the ring the MAC ran past each new frame and re-sent stale descriptors
+		 * (bench 2026-12-02: every 17th echo went out 3 times with a 33-slot ring).
+		 */
+		tx_desc->status = (tx_desc->status & GMAC_TXW1_WRAP) | GMAC_TXW1_USED;
 		MODULO_INC(tx_desc_list->tail, tx_desc_list->len);
 		k_sem_give(&queue->tx_desc_sem);
 		ring_buf_get(&queue->tx_frag_rb, (uint8_t *)&ptr, sizeof(ptr));
@@ -376,8 +388,7 @@ static void gmac_tx_completed(gmac_registers_t *gmac, struct gmac_queue *queue)
 		net_pkt_frag_unref(frag);
 		LOG_DBG("Dropping frag %p", frag);
 
-		if (tx_desc->status & GMAC_TXW1_LASTBUFFER) {
-			tx_desc->status &= ~GMAC_TXW1_LASTBUFFER;
+		if (last) {
 			break;
 		}
 	}
@@ -465,7 +476,8 @@ static int gmac_init(const struct device *dev, gmac_registers_t *gmac)
 	int retval;
 	uint32_t clk_freq_hz = 0;
 	uint32_t mck_divisor;
-	const struct gmac_dev_config *const cfg = dev->config;
+
+	ARG_UNUSED(dev); /* its config was only used for the clock rate (now from devicetree) */
 
 	gmac->GMAC_NCFGR |= GMAC_NCFGR_MTIHEN_Msk | GMAC_NCFGR_LFERD_Msk | GMAC_NCFGR_RFCS_Msk |
 #ifdef CONFIG_NET_VLAN
@@ -473,20 +485,31 @@ static int gmac_init(const struct device *dev, gmac_registers_t *gmac)
 #endif
 			    GMAC_NCFGR_RXCOEN_Msk;
 
+	/*
+	 * PIC32CZ: the GEM data path is 64-bit. DS60001749L 32.8.2 NCFGR.DBW: "Should always be
+	 * written to '1'" (DBW64). Left at 0 (the SAM E70 default) the RX DMA wrote scrambled
+	 * frame data and never wrote the descriptor status word, so every frame was rejected
+	 * (bench 2026-12-02: ARP bytes out of order in the buffer, RX desc word 1 = 0).
+	 */
+	gmac->GMAC_NCFGR = (gmac->GMAC_NCFGR & ~ETH_NCFGR_DBW_Msk) | ETH_NCFGR_DBW(1);
+
 	gmac->GMAC_NCR = GMAC_NCR_CLRSTAT_Msk | GMAC_NCR_MPE_Msk;
 	gmac->GMAC_IDR = UINT32_MAX;
+	gmac->GMAC_ISR = UINT32_MAX; /* write-to-clear on PIC32CZ */
 	(void)gmac->GMAC_ISR;
 	gmac->GMAC_HRB = UINT32_MAX;
 	gmac->GMAC_HRT = UINT32_MAX;
 	gmac->GMAC_RSR = GMAC_RSR_RESETVALUE;
 
-	retval = clock_control_get_rate(DEVICE_DT_GET(DT_NODELABEL(clock)), cfg->mclk_apb_sys,
-					&clk_freq_hz);
-	if (retval < 0) {
-		LOG_ERR("ETH_MCHP_GET_CLOCK_FREQ Failed");
-
-		return retval;
-	}
+	/*
+	 * PIC32CZ: clock_control_get_rate() on an MCLK peripheral ID bus-faults in Zephyr's
+	 * clock_mchp_get_rate(): it indexes MCLK_CLKDIV[] with the peripheral instance
+	 * number (61 for GMAC_APB), i.e. reads 0x44052100, which does not exist (bench,
+	 * 2026-12-01, BFAR 0x44052100). The rate only picks the MDIO clock (MDC) divisor,
+	 * and this board uses bit-banged MDIO, so use the CPU frequency from devicetree.
+	 */
+	clk_freq_hz = DT_PROP(DT_NODELABEL(cpu0), clock_frequency);
+	retval = 0;
 
 	retval = gmac_get_mck_clock_divisor(clk_freq_hz, &mck_divisor);
 	if (retval < 0) {
@@ -726,11 +749,14 @@ static void gmac_rx_thread(void *arg1, void *unused1, void *unused2)
 
 	while (1) {
 		res = k_sem_take(&dev_data->rx_int_sem, K_MSEC(ETH_MCHP_RX_PKT_WAIT_TIMEOUT_MS));
-		if (res == 0) {
-			struct gmac_queue *queue = dev_data->rx_queue;
-
-			gmac_rx(gmac_regs, queue);
-		}
+		/*
+		 * PIC32CZ: also poll on the timeout. If buffers ran out mid-frame, the ring can
+		 * stay full of owned descriptors: the MAC then raises no new RCOMP and receive
+		 * deadlocked (bench 2026-12-02: rx_buf_alloc_failed > 0, RSR overrun, no RX).
+		 */
+		gmac_rx(gmac_regs, (res == 0 && dev_data->rx_queue != NULL) ? dev_data->rx_queue
+									      : &dev_data->queue_list[0]);
+		ARG_UNUSED(res);
 	}
 }
 
@@ -831,6 +857,16 @@ static void eth_mchp_queue0_isr(const struct device *dev)
 	struct gmac_desc *tail_desc;
 	uint32_t isr = gmac_regs->GMAC_ISR;
 
+	/*
+	 * PIC32CZ: ISR is WRITE-TO-CLEAR (DS60001749L 32.8.14: "Interrupt flags must be
+	 * cleared and then read back to confirm the clear before exiting the ISR"), unlike
+	 * the clear-on-read SAM E70 GMAC this driver was ported from. Reading alone left
+	 * RCOMP/RXUBR/TCOMP set, the interrupt re-fired forever (interrupt storm), and the RX
+	 * thread never ran (bench 2026-12-01: IRQ 202 pending, PC always in this ISR).
+	 */
+	gmac_regs->GMAC_ISR = isr;
+	(void)gmac_regs->GMAC_ISR;
+
 	LOG_DBG("GMAC_ISR=0x%08x", isr);
 
 	if (isr & GMAC_ISR_RCOMP_Msk) {
@@ -864,7 +900,7 @@ static void eth_mchp_queue0_isr(const struct device *dev)
  */
 PINCTRL_DT_INST_DEFINE(0);
 
-#define ETH_WRAPPER_SYNC_TIMEOUT_US 1000
+#define ETH_WRAPPER_SYNC_TIMEOUT_US 20000 /* was 1000; the reset crosses clock domains */
 
 /*
  * PIC32CZ: the ETH wrapper in front of the GEM core (DS60001749L 32.8.1-4).
@@ -879,7 +915,8 @@ static int pic32cz_eth_wrapper_enable(eth_registers_t *regs)
 	regs->ETH_CTRLA = ETH_CTRLA_SWRST_Msk;
 	if (!WAIT_FOR((regs->ETH_SYNCB & ETH_SYNCB_SWRST_Msk) == 0U, ETH_WRAPPER_SYNC_TIMEOUT_US,
 		      k_busy_wait(1))) {
-		LOG_ERR("ETH SWRST did not complete");
+		LOG_ERR("ETH SWRST did not complete (CTRLA 0x%x SYNCB 0x%x)",
+			(unsigned int)regs->ETH_CTRLA, (unsigned int)regs->ETH_SYNCB);
 		return -ETIMEDOUT;
 	}
 
@@ -960,7 +997,11 @@ static int eth_mchp_initialize(const struct device *dev)
 		return retval;
 	}
 
-	/* PIC32CZ: wrapper reset + GMII select + enable, before any core access */
+	/*
+	 * PIC32CZ: wrapper reset + GMII select + enable, before any core access.
+	 * Needs GCLK channel 55 (GMAC_TSU) running, enabled in mega_can-gmac.dtsi:
+	 * without it the reset never completes (bench, 2026-12-01).
+	 */
 	retval = pic32cz_eth_wrapper_enable(gmac_regs);
 	if (retval != 0) {
 		return retval;

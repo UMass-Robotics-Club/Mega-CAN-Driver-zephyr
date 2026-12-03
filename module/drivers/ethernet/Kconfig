@@ -44,4 +44,19 @@ config ETH_MCHP_PIC32CZ_PHY_STRAP_INIT_PRIORITY
 	  POST_KERNEL priority of the hook that resets the PHY with its strap
 	  pins set. Must run after GPIO and before MDIO/PHY/ETH (default 60).
 
+config ETH_MCHP_PIC32CZ_DMA_BURST_SINGLE
+	bool "Use single DMA transfers instead of fixed 4-beat bursts (experiment)"
+	help
+	  DCFGR.FBLDO = SINGLE instead of INCR4. Bench experiment 2026-12-01 for the
+	  receive "HRESP not OK" error; slower, but the most conservative DMA setting.
+
+config ETH_MCHP_PIC32CZ_DESC_ALIGN
+	int "Alignment of the RX/TX descriptor rings in bytes"
+	default 64
+	help
+	  With 4-byte alignment (rings at 0x20021c74 / 0x20021b4c on the bench) the MAC DMA
+	  got an HRESP error on the first received frame (RSR.HNO, ISR.HRESP) and receive
+	  stopped. With 64-byte alignment the HRESP error was gone and frames were received
+	  (bench 2026-12-01, experiment B). 64 only tried; 8 untested.
+
 endif # ETH_MCHP_PIC32CZ

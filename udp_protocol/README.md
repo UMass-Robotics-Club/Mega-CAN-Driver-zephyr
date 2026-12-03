@@ -8,6 +8,9 @@ No dependencies beyond Python 3.8+.
 | `protocol.py` | Packet layout and pack/unpack helpers. **Source of truth for the byte layout**; the firmware must match it. |
 | `fake_board.py` | A fake Mega-CAN board: 4 simulated Robstride 02 motors (incl. temperature and over-temp fault), foot pressure, ToF/magnetometer and power, with the real watchdog and re-arm rules. |
 | `example_client.py` | A Jetson-side example: arms the board, moves every joint in a sine, optionally logs every state packet to CSV. |
+| `leg_test.py` | Gentle, safe bench move for one or more motor slots: arms, centres on the current position, ramps a small sine at low gains (default 0.2 rad, kp 5, kd 1), stops on any fault, silent motor, watchdog trip or heavy loss. Start here on the real board. |
+| `range_test.py` | Leg range sweep for one slot (default slot 2, soft range 2.56..4.21 rad): ramps to the centre, sweeps whole sine cycles with the amplitude faded in and out, settles at the centre, then OFF. Aborts on leaving the range, a fault, a watchdog trip or heavy loss. Rehearse with `fake_board.py --start-pos 2.46`. |
+| `link_test.py` | Ethernet link test: ping + UDP echo (64/512/1472 B) + burst against the `ethtest/` firmware, or `--protocol` for the gateway app at 500 Hz. `--selftest` checks the tester itself with no board. |
 
 **Status (2026-09-29):** the board firmware (`../app/`) implements this protocol
 and builds, but has **not run on the real board yet**. Keep writing and testing

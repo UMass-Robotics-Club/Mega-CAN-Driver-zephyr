@@ -86,7 +86,7 @@ Everything done, in order, with what was found. Detail and command outputs live 
 - **Supply at 4.4 V into P8:** C11 sits at about 3.9 V (back-fed through U7), and the 5 V rail at 4.4 V is below the CAN transceivers' usual 4.5 V minimum,
   so **CAN and motors are out of scope**. Ethernet is unaffected.
 - **Dispute on `$p.Open()`:** the user said my COM5 script never called `$p.Open()`. Every script did call it, and
-  `ReadExisting()` on a closed port throws rather than returning empty. I added `DtrEnable = $false` and an explicit `IsOpen` check anyway: `port open: True`.
+  `ReadExisting()` on a closed port throws rather than returning empty. I added `DtrEnable = $false` (**this was the bug: the Pi Debug Probe drops UART data without DTR, see BRINGUP_SESSION_NOTES.md 2026-11-18**) and an explicit `IsOpen` check anyway: `port open: True`.
 - **One run was at 4.0 V** instead of 4.4 V by mistake; it was retested at 4.4 V.
 - **Created `BRINGUP_SESSION_NOTES.md`**, a command reference covering every step: command, actual output, expected output.
 
@@ -101,7 +101,7 @@ Everything done, in order, with what was found. Detail and command outputs live 
   It has **never received a byte**, so the port is **not proven** against a known-good partner.
 
 ### 4.2 Watcher
-- Wrote **`tools\bringup_watch.ps1`**: logs COM5 and Ethernet 3 together, timestamped, and summarises as GIGABIT / 100 Mbps / NO LINK, with received bytes.
+- Wrote **`bench\bringup_watch.ps1`**: logs COM5 and Ethernet 3 together, timestamped, and summarises as GIGABIT / 100 Mbps / NO LINK, with received bytes.
 - Run 1, SWD connected: 0 UART bytes, NO LINK.
 - Run 2, **SWD (D cable) unplugged**, power-cycled during the run: 0 bytes, NO LINK. **The debugger holding the boot ROM is ruled out.**
 - Run 3, after the user measured **nRESET 3.4 V, TP7 1.80 V, P7 3.42 V**: 0 bytes, NO LINK.
@@ -118,9 +118,9 @@ Everything done, in order, with what was found. Detail and command outputs live 
   - generic `cortex_m` target
 
   All gave FAULT ACK, or "No cores" with both AP ROM tables (0x44001fd0, 0xe00fffd0) faulting.
-- Wrote **`tools\catch_boot.ps1`**: retries the connect, and on success dumps the core, fault and clock registers. About 120 attempts across a
+- Wrote **`bench\catch_boot.ps1`**: retries the connect, and on success dumps the core, fault and clock registers. About 120 attempts across a
   power-cycle went straight from `No ACK` (board off) to `FAULT ACK` (board on), with no window caught.
-- Wrote **`tools\hold_swclk_low.py`**: drives SWCLK low through CMSIS-DAP `DAP_SWJ_Pins` to stand in for the missing nRESET.
+- Wrote **`bench\hold_swclk_low.py`**: drives SWCLK low through CMSIS-DAP `DAP_SWJ_Pins` to stand in for the missing nRESET.
   It first crashed (`probe.open()` needs a session); fixed with `Session(probe, auto_open=False)`.
   The first run gave `No ACK` (board most likely off).
 - Final check with the board on: back to FAULT ACK.
@@ -131,12 +131,12 @@ Everything done, in order, with what was found. Detail and command outputs live 
 - Installed **Zadig 2.9.788** (winget) and launched it; the user set **WinUSB**. Created venv **`C:\zephyr\.scope-venv`**
   (pyvisa 1.16.2, pyvisa-py, pyusb, libusb-package, numpy).
 - `*IDN?` → `Siglent Technologies,SDS1202X-E,SDS1EDEC5R3663,1.3.26`.
-- Wrote **`tools\scope.py`** (`idn`, `clock`, `uart`), plus ad-hoc scripts for screenshots (SCDP → PNG) and waveform reads.
+- Wrote **`bench\scope.py`** (`idn`, `clock`, `uart`), plus ad-hoc scripts for screenshots (SCDP → PNG) and waveform reads.
 - **CH1 readings were wrong at first** (flat 6.6 V / 9.85 V, "no clock"). Screenshots showed the trace off-screen.
   Cause: **the probe was on x1 and the scope on x10**.
 - **Measurement 1, U1 OUT** (user's "pad 4" = schematic **pin 3**, net **A11_PD1_XIN**; pins 1 and 4 are 3.3 V):
   **24.000 MHz, 49.5 % duty, mean 1.65 V**. The pk-pk of 1.32 V and rise of 11 ns are limited by the x1 probe's bandwidth.
-  **The 24 MHz reference is good.** Saved `tools\scope_shots\01_pad4_24MHz_x1_20ns.png` (and `00_pad4_wrong_attn_x10.png`).
+  **The 24 MHz reference is good.** Saved `bench\scope_shots\01_pad4_24MHz_x1_20ns.png` (and `00_pad4_wrong_attn_x10.png`).
 - **CH2 on J4-41: 0 V flat.** SERCOM0 TX is never configured; it would idle at about 3.3 V.
 
 ### 4.5 Software review of the clock path
@@ -186,11 +186,11 @@ Against the user's decision table: nRESET drop confirmed, SWCLK low only probe-r
 | `C:\Users\jonny\Projects\bringup.md` | step 0 "DONE" + PATH note; results rows for board 1 |
 | `BRINGUP_SESSION_NOTES.md` | full command reference + results log + §11 research + §12 end-of-session |
 | `SESSION_RUNDOWN.md` | this file |
-| `tools\bringup_watch.ps1` | UART + Ethernet watcher |
-| `tools\catch_boot.ps1` | SWD retry + register dump |
-| `tools\hold_swclk_low.py` | SWCLK-low park helper |
-| `tools\scope.py` | Siglent SCPI control |
-| `tools\scope_shots\00_*.png, 01_*.png, 02_*.png, _setup*.png` | scope screenshots |
+| `bench\bringup_watch.ps1` | UART + Ethernet watcher |
+| `bench\catch_boot.ps1` | SWD retry + register dump |
+| `bench\hold_swclk_low.py` | SWCLK-low park helper |
+| `bench\scope.py` | Siglent SCPI control |
+| `bench\scope_shots\00_*.png, 01_*.png, 02_*.png, _setup*.png` | scope screenshots |
 | `clockdiag\` | DFLL48 diagnostic app (does not build yet) |
 | `C:\zephyr\` | workspace, branch `mega-can` with the patch committed |
 | `C:\zephyr\.venv`, `C:\zephyr\.scope-venv` | Python envs |

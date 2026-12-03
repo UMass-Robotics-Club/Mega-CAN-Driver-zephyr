@@ -197,8 +197,14 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=p.BOARD_PORT)
+    ap.add_argument("--start-pos", type=float, default=None,
+                    help="start every simulated motor near this position, rad "
+                         "(e.g. 2.46 = the real leg's closed end stop)")
     args = ap.parse_args()
-    FakeBoard().run(args.host, args.port)
+    board = FakeBoard()
+    if args.start_pos is not None:
+        board.q = [args.start_pos + random.uniform(-0.01, 0.01) for _ in range(p.NUM_MOTORS)]
+    board.run(args.host, args.port)
 
 
 if __name__ == "__main__":

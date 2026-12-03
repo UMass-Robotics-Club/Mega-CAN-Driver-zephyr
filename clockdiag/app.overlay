@@ -1,0 +1,29 @@
+/*
+ * clockdiag: keep the CPU (GCLK0), SERCOM0 UART (GCLK1) and CAN (GCLK2) on the
+ * internal 48 MHz DFLL instead of DPLL0. The clock driver can switch GCLK0 to an
+ * unlocked/disabled DPLL0 when XOSCRDY, SUPC.ADDVREGRDY or PLL0LOCK fails
+ * (BRINGUP_SESSION_NOTES.md 11.3), which stalls the whole bus. With every
+ * generator on the DFLL, the CPU and UART survive whatever XOSC/DPLL0 do, and
+ * main() prints the clock status registers so we can see which step failed.
+ */
+&gclkgen {
+	gclkgen0 {
+		gclkgen-src = "dfll48m";
+		gclkgen-div-factor = <1>;
+	};
+
+	gclkgen1 {
+		gclkgen-src = "dfll48m";
+		gclkgen-div-factor = <1>;
+	};
+
+	gclkgen2 {
+		gclkgen-src = "dfll48m";
+		gclkgen-div-factor = <1>;
+	};
+};
+
+/* CPU now runs at the DFLL's 48 MHz, not the board's 240 MHz. */
+&cpu0 {
+	clock-frequency = <48000000>;
+};

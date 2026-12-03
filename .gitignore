@@ -16,3 +16,12 @@ __pycache__
 # PC test binaries (make -C app/tests)
 app/tests/test_robstride
 app/tests/test_proto
+
+# Bench tool logs (the scripts are tracked; their run logs are not)
+bench/*.log
+
+# Variant build folders (west build -d build_lite, build_diag, ...)
+build_*/
+
+# Vendor datasheets/manuals: kept locally for reference, not redistributed
+*.pdf

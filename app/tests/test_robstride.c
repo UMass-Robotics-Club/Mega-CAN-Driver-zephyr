@@ -95,7 +95,7 @@ static void test_simple_frames(void)
 	check_frame(&f, 0x0000FD7F, zero, "get id");
 
 	/* CAN_TIMEOUT = 100 ms = 2000 (little-endian in bytes 4..7) */
-	const uint8_t tmo[8] = {0x0C, 0x20, 0, 0, 0xD0, 0x07, 0, 0};
+	const uint8_t tmo[8] = {0x28, 0x70, 0, 0, 0xD0, 0x07, 0, 0}; /* index 0x7028 */
 
 	rs_build_param_write_u32(&f, RS_DEFAULT_HOST_ID, RS_DEFAULT_MOTOR_ID, RS_PARAM_CAN_TIMEOUT,
 				 100 * RS_CAN_TIMEOUT_PER_MS);
