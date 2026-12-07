@@ -10,7 +10,11 @@ works. Run it on a laptop (or on the Jetson itself) and point the client at it.
 It follows the same safety rules the firmware will:
   - 50 ms without a valid command -> all motors off, watchdog flag set
   - after that (and at boot) mode RUN is ignored until one all-OFF packet
-  - SET_ZERO acts once, on the tick a slot changes to it
+  - SET_ZERO and CLEAR_FAULT act once, on the tick a slot changes to them
+  - MIT motor behaviour: commands and feedback pass through the real 16/12-bit
+    quantizers; feedback carries only fault/warning flags and the detailed
+    fault word arrives one tick later; faults latch until CLEAR_FAULT and
+    RUN is ignored while a fault is latched
   - packets with seq <= the last one used are dropped; a watchdog trip resets
     that, so a restarted client (seq back at 1) is accepted
 """
@@ -30,7 +34,6 @@ PHYS_DT = 0.0005  # physics sub-step, s
 # placeholders; the torque limit is the Robstride 02's.
 INERTIA = 0.02
 FRICTION = 0.05
-TAU_MAX = p.T_MAX
 
 # Rough winding-temperature model: heats with torque^2, cools toward ambient.
 # Tuned so a sustained full-torque stall reaches the 135 C fault in ~1 minute.
@@ -38,6 +41,7 @@ AMBIENT_C = 25.0
 HEAT_PER_NM2 = 0.0069   # degC/s per (N*m)^2
 COOL_TAU_S = 60.0
 OVERTEMP_C = 135.0
+WARN_C = 110.0          # placeholder: warning flag before the fault threshold
 
 
 def clamp(x, lo, hi):
@@ -46,10 +50,11 @@ def clamp(x, lo, hi):
 
 def clamp_command(c):
     """Clamp to the Robstride 02 ranges, like the firmware does before CAN."""
-    return p.MotorCommand(c.mode, clamp(c.p_des, -p.P_MAX, p.P_MAX),
-                          clamp(c.v_des, -p.V_MAX, p.V_MAX),
-                          clamp(c.kp, 0.0, p.KP_MAX), clamp(c.kd, 0.0, p.KD_MAX),
-                          clamp(c.tau_ff, -p.T_MAX, p.T_MAX))
+    return p.MotorCommand(c.mode, clamp(c.p_des, p.P_MIN, p.P_MAX),
+                          clamp(c.v_des, p.V_MIN, p.V_MAX),
+                          clamp(c.kp, p.KP_MIN, p.KP_MAX),
+                          clamp(c.kd, p.KD_MIN, p.KD_MAX),
+                          clamp(c.tau_ff, p.T_MIN, p.T_MAX))
 
 
 class FakeBoard:
@@ -63,6 +68,8 @@ class FakeBoard:
         self.qd = [0.0] * p.NUM_MOTORS
         self.tau = [0.0] * p.NUM_MOTORS
         self.temp = [AMBIENT_C] * p.NUM_MOTORS
+        self.fault_word = [0] * p.NUM_MOTORS    # latched until MODE_CLEAR_FAULT
+        self.fault_seen = [False] * p.NUM_MOTORS
         self.t0 = time.monotonic()
         self.last_cmd_time = None
         for i, m in enumerate(self.state.motors):
@@ -94,8 +101,15 @@ class FakeBoard:
             c = clamp_command(c)
             if c.mode == p.MODE_SET_ZERO and self.last_modes[i] != p.MODE_SET_ZERO:
                 self.zero_offset[i] = self.q[i]
-            if c.mode == p.MODE_RUN and not self.armed:
-                c = p.MotorCommand()  # ignored until re-armed
+            if c.mode == p.MODE_CLEAR_FAULT and self.last_modes[i] != p.MODE_CLEAR_FAULT:
+                self.fault_word[i] = 0   # re-latches next tick if still too hot
+            if c.mode == p.MODE_RUN and (not self.armed or self.fault_word[i]):
+                c = p.MotorCommand()     # ignored until re-armed / fault cleared
+            if c.mode == p.MODE_RUN:
+                # The motor only ever sees the quantized values.
+                pd, vd, kp, kd, tf = p.mit_unpack_command(
+                    p.mit_pack(c.p_des, c.v_des, c.kp, c.kd, c.tau_ff))
+                c = p.MotorCommand(c.mode, pd, vd, kp, kd, tf)
             self.cmds[i] = c
             self.last_modes[i] = c.mode
         return True
@@ -109,7 +123,7 @@ class FakeBoard:
                 if c.mode == p.MODE_RUN:
                     tau = (c.kp * (c.p_des - pos) + c.kd * (c.v_des - self.qd[i])
                            + c.tau_ff)
-                    tau = max(-TAU_MAX, min(TAU_MAX, tau))
+                    tau = clamp(tau, p.T_MIN, p.T_MAX)
                 else:
                     tau = 0.0
                 acc = (tau - FRICTION * self.qd[i]) / INERTIA
@@ -123,18 +137,40 @@ class FakeBoard:
         t = time.monotonic() - self.t0
         s = self.state
         for i, m in enumerate(s.motors):
-            m.faults = p.FAULT_OVERTEMP if self.temp[i] > OVERTEMP_C else 0
-            if m.faults:
+            if self.temp[i] > OVERTEMP_C:
+                self.fault_word[i] |= p.FAULT_OVERTEMP
+            faulted = bool(self.fault_word[i])
+            if faulted:
+                self.cmds[i] = p.MotorCommand()  # faulted motor drops to reset mode
+
+            flags = 2 if self.cmds[i].mode == p.MODE_RUN else 0  # 2 motor, 0 reset
+            if faulted:
+                flags |= p.OP_FAULT
+            elif self.temp[i] > WARN_C:
+                flags |= p.OP_WARNING
+
+            # What the motor puts on the wire, then what the board decodes.
+            frame = p.mit_pack_feedback(
+                m.can_id,
+                self.q[i] - self.zero_offset[i] + random.gauss(0, 1e-4),
+                self.qd[i] + random.gauss(0, 1e-3),
+                self.tau[i] + random.gauss(0, 0.01),
+                flags,
+                self.temp[i] + random.gauss(0, 0.05))
+            (_, m.position, m.velocity, m.torque,
+             m.op_flags, m.temperature_c) = p.mit_unpack_feedback(frame)
+
+            if m.op_flags & p.OP_FAULT:
                 m.status = p.MOTOR_FAULT
-                self.cmds[i] = p.MotorCommand()  # a faulted Robstride drops to reset mode
-            elif self.cmds[i].mode == p.MODE_RUN:
-                m.status = p.MOTOR_RUNNING
+                # Feedback carries only a flag; the firmware reads the fault
+                # word (Command 5) after seeing it, so detail lags one tick.
+                m.faults = self.fault_word[i] if self.fault_seen[i] else 0
+                self.fault_seen[i] = True
             else:
-                m.status = p.MOTOR_OFF
-            m.temperature_c = self.temp[i] + random.gauss(0, 0.05)
-            m.position = self.q[i] - self.zero_offset[i] + random.gauss(0, 1e-4)
-            m.velocity = self.qd[i] + random.gauss(0, 1e-3)
-            m.torque = self.tau[i] + random.gauss(0, 0.01)
+                m.faults = 0
+                self.fault_seen[i] = False
+                m.status = (p.MOTOR_RUNNING if (m.op_flags & p.OP_MODE_MASK) == 2
+                            else p.MOTOR_OFF)
         # Feet: trot-like pattern, diagonal pairs alternate stance/swing at 2 Hz.
         for i, f in enumerate(s.feet):
             phase = 2 * math.pi * 2.0 * t + (math.pi if i in (1, 2) else 0.0)

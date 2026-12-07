@@ -116,10 +116,13 @@ def main():
         return [p.MotorCommand() for _ in range(p.NUM_MOTORS)]
 
     def stop(code, why):
+        s = None
         for _ in range(5):
-            send(all_off())
+            s = send(all_off()) or s
             time.sleep(0.01)
         print(f"STOP ({why}); all motors commanded OFF")
+        for line in (p.fault_report(s) if s else []):
+            print("  " + line)
         sys.exit(code)
 
     print(f"board {board[0]}:{board[1]}  slot {m}  soft range {args.lo:.3f}..{args.hi:.3f} rad  "
@@ -144,7 +147,7 @@ def main():
             sys.exit(2)
         ms = st["last"].motors[m]
         print(f"  slot {m}: status={ms.status} bus=can{ms.bus} id=0x{ms.can_id:02x} "
-              f"pos={ms.position:+.3f} rad temp={ms.temperature_c:.1f} C faults=0x{ms.faults:02x}")
+              f"pos={ms.position:+.3f} rad temp={ms.temperature_c:.1f} C faults={p.fault_text(ms.faults)}")
         if ms.status == p.MOTOR_NO_REPLY:
             stop(1, f"slot {m} (can{ms.bus}) is not answering on CAN")
         start = ms.position
@@ -184,7 +187,7 @@ def main():
                 if s.flags & p.FLAG_WATCHDOG_TRIPPED:
                     stop(1, "board reports watchdog trip")
                 if ms.status in (p.MOTOR_FAULT, p.MOTOR_NO_REPLY):
-                    stop(1, f"slot {m} status={ms.status} faults=0x{ms.faults:02x}")
+                    stop(1, f"slot {m} status={ms.status} faults={p.fault_text(ms.faults)}")
                 if phase != "ramp":
                     if not (args.lo - args.margin <= ms.position <= args.hi + args.margin):
                         stop(1, f"position {ms.position:+.3f} left the soft range")

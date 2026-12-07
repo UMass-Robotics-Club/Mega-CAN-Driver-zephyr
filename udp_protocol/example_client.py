@@ -96,7 +96,7 @@ def main():
             if bad:
                 print("motors faulted / not answering -> stopping: " +
                       ", ".join(f"m{i} status={s.motors[i].status} "
-                                f"faults=0x{s.motors[i].faults:02x}" for i in bad))
+                                f"faults={p.fault_text(s.motors[i].faults)}" for i in bad))
                 break
             if t - last_print >= 1.0:
                 last_print = t

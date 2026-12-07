@@ -72,10 +72,13 @@ def main():
     off = [p.MotorCommand() for _ in range(p.NUM_MOTORS)]
 
     def stop(code, why):
+        s = None
         for _ in range(10):
-            send(off)
+            s = send(off) or s
             time.sleep(0.01)
         print(f"STOP: {why} -> motors OFF")
+        for line in (p.fault_report(s) if s else []):
+            print("  " + line)
         sys.exit(code)
 
     def tick(target, s_check):
@@ -88,7 +91,7 @@ def main():
             if s.flags & p.FLAG_WATCHDOG_TRIPPED:
                 stop(1, "board watchdog tripped")
             if m.status in (p.MOTOR_FAULT, p.MOTOR_NO_REPLY):
-                stop(1, f"motor status {m.status} faults 0x{m.faults:02x}")
+                stop(1, f"motor status {m.status} faults {p.fault_text(m.faults)}")
             if not HARD_LO <= m.position <= HARD_HI:
                 stop(1, f"position {m.position:+.3f} outside {HARD_LO}..{HARD_HI}")
         if len(st["recent"]) >= 50 and sum(st["recent"]) / len(st["recent"]) > 0.25:

@@ -78,10 +78,13 @@ def main():
         return [p.MotorCommand() for _ in range(p.NUM_MOTORS)]
 
     def stop(code, why):
+        s = None
         for _ in range(5):
-            send(all_off())
+            s = send(all_off()) or s
             time.sleep(0.01)
         print(f"STOP ({why}); all motors commanded OFF")
+        for line in (p.fault_report(s) if s else []):
+            print("  " + line)
         sys.exit(code)
 
     period = 1.0 / args.rate
@@ -106,7 +109,7 @@ def main():
         for m in motors:
             ms = s.motors[m]
             print(f"  slot {m}: status={ms.status} bus=can{ms.bus} id=0x{ms.can_id:02x} "
-                  f"pos={ms.position:+.3f} rad temp={ms.temperature_c:.1f} C faults=0x{ms.faults:02x}")
+                  f"pos={ms.position:+.3f} rad temp={ms.temperature_c:.1f} C faults={p.fault_text(ms.faults)}")
             if ms.status == p.MOTOR_NO_REPLY:
                 stop(1, f"slot {m} (can{ms.bus}) is not answering on CAN")
         centre = {m: s.motors[m].position for m in motors}
@@ -133,7 +136,7 @@ def main():
                 for m in motors:
                     ms = s.motors[m]
                     if ms.status in (p.MOTOR_FAULT, p.MOTOR_NO_REPLY):
-                        stop(1, f"slot {m} status={ms.status} faults=0x{ms.faults:02x}")
+                        stop(1, f"slot {m} status={ms.status} faults={p.fault_text(ms.faults)}")
                     worst_err[m] = max(worst_err[m], abs(ms.position - want[m]))
                 if t - last_print >= 1.0:
                     last_print = t
