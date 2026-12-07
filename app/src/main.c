@@ -2,7 +2,7 @@
  * Copyright (c) 2026
  * SPDX-License-Identifier: Apache-2.0
  *
- * Mega-CAN gateway firmware: Jetson <-> UDP (protocol v3) <-> 4 Robstride motors.
+ * Mega-CAN gateway firmware: Jetson <-> UDP (protocol v4) <-> 4 Robstride motors (MIT protocol).
  *
  * Same rules as udp_protocol/fake_board.py, which the software team codes
  * against:

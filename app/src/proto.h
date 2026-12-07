@@ -2,7 +2,8 @@
  * Copyright (c) 2026
  * SPDX-License-Identifier: Apache-2.0
  *
- * Jetson <-> Mega-CAN UDP protocol v3: the C side of udp_protocol/protocol.py.
+ * Jetson <-> Mega-CAN UDP protocol v4 (Robstride MIT motor protocol): the C
+ * side of udp_protocol/protocol.py.
  *
  * protocol.py is the source of truth. Every struct here mirrors one of its
  * struct.Struct formats field for field ('<' = little-endian, no implicit
@@ -24,7 +25,7 @@ extern "C" {
 #endif
 
 #define PROTO_MAGIC   "MCAN"
-#define PROTO_VERSION 3
+#define PROTO_VERSION 4
 #define PROTO_PORT    5000
 
 #define PROTO_TYPE_COMMAND 1
@@ -36,15 +37,34 @@ extern "C" {
 #define PROTO_NUM_TOF    4
 
 /* Motor modes (command) */
-#define PROTO_MODE_OFF      0
-#define PROTO_MODE_RUN      1
-#define PROTO_MODE_SET_ZERO 2
+#define PROTO_MODE_OFF         0 /* board sends Stop */
+#define PROTO_MODE_RUN         1 /* Enable once, then an MIT frame every tick */
+#define PROTO_MODE_SET_ZERO    2
+#define PROTO_MODE_CLEAR_FAULT 3
 
 /* Motor status (state) */
 #define PROTO_MOTOR_OFF      0
 #define PROTO_MOTOR_RUNNING  1
 #define PROTO_MOTOR_FAULT    2
 #define PROTO_MOTOR_NO_REPLY 3
+
+/* op_flags byte (state), from MIT feedback byte 6 */
+#define PROTO_OP_MODE_MASK 0x03U /* 0 reset, 1 cali, 2 motor */
+#define PROTO_OP_WARNING   (1U << 2)
+#define PROTO_OP_FAULT     (1U << 3)
+
+/* Fault word (state, uint32), from the Robstride Command 5 response (manual 6.8) */
+#define PROTO_FAULT_OVERTEMP             (1UL << 0)
+#define PROTO_FAULT_DRIVERCHIP           (1UL << 1)
+#define PROTO_FAULT_UNDERV               (1UL << 2)
+#define PROTO_FAULT_OVERV                (1UL << 3)
+#define PROTO_FAULT_OVERI_PHASE_B        (1UL << 4)
+#define PROTO_FAULT_OVERI_PHASE_C        (1UL << 5)
+#define PROTO_FAULT_ENCODER              (1UL << 7)
+#define PROTO_FAULT_HARDWARE_ID          (1UL << 8)
+#define PROTO_FAULT_POSINIT              (1UL << 9)
+#define PROTO_FAULT_OVERLOAD_PROTECTION  (1UL << 14)
+#define PROTO_FAULT_OVERI_PHASE_A        (1UL << 16)
 
 /* Sensor status (feet, ToF) */
 #define PROTO_SENSOR_NO_DATA 0
@@ -84,12 +104,13 @@ struct PROTO_PACKED proto_command {
 	struct proto_cmd_motor motor[PROTO_NUM_MOTORS];
 };
 
-/* ST_MOTOR = "<BBBBffff" */
+/* ST_MOTOR = "<BBBBIffff" */
 struct PROTO_PACKED proto_st_motor {
 	uint8_t status;
 	uint8_t bus;
 	uint8_t can_id;
-	uint8_t faults;
+	uint8_t op_flags; /* PROTO_OP_* */
+	uint32_t faults;  /* PROTO_FAULT_* */
 	float position;
 	float velocity;
 	float torque;
@@ -140,22 +161,22 @@ struct PROTO_PACKED proto_state {
 	struct proto_st_power power;
 };
 
-/* protocol.py: assert COMMAND_SIZE == 112, STATE_SIZE == 268 */
+/* protocol.py: assert COMMAND_SIZE == 112, STATE_SIZE == 284 */
 _Static_assert(sizeof(struct proto_header) == 16, "HEADER");
 _Static_assert(sizeof(struct proto_cmd_motor) == 24, "CMD_MOTOR");
 _Static_assert(sizeof(struct proto_command) == 112, "COMMAND_SIZE");
-_Static_assert(sizeof(struct proto_st_motor) == 20, "ST_MOTOR");
+_Static_assert(sizeof(struct proto_st_motor) == 24, "ST_MOTOR");
 _Static_assert(sizeof(struct proto_st_bus) == 4, "ST_BUS");
 _Static_assert(sizeof(struct proto_st_foot) == 12, "ST_FOOT");
 _Static_assert(sizeof(struct proto_st_tof) == 20, "ST_TOF");
 _Static_assert(sizeof(struct proto_st_power) == 12, "ST_POWER");
-_Static_assert(sizeof(struct proto_state) == 268, "STATE_SIZE");
+_Static_assert(sizeof(struct proto_state) == 284, "STATE_SIZE");
 /* block offsets from udp_protocol/README.md */
 _Static_assert(offsetof(struct proto_state, motor) == 24, "motors @24");
-_Static_assert(offsetof(struct proto_state, bus) == 104, "buses @104");
-_Static_assert(offsetof(struct proto_state, foot) == 128, "feet @128");
-_Static_assert(offsetof(struct proto_state, tof) == 176, "tof @176");
-_Static_assert(offsetof(struct proto_state, power) == 256, "power @256");
+_Static_assert(offsetof(struct proto_state, bus) == 120, "buses @120");
+_Static_assert(offsetof(struct proto_state, foot) == 144, "feet @144");
+_Static_assert(offsetof(struct proto_state, tof) == 192, "tof @192");
+_Static_assert(offsetof(struct proto_state, power) == 272, "power @272");
 _Static_assert(sizeof(float) == 4, "IEEE-754 single");
 _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "protocol is little-endian");
 

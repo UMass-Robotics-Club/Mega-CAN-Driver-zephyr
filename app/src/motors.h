@@ -2,9 +2,9 @@
  * Copyright (c) 2026
  * SPDX-License-Identifier: Apache-2.0
  *
- * The four Robstride motors, one per CAN bus (motor i on can<i>).
+ * The four Robstride motors (MIT protocol), one per CAN bus (motor i on can<i>).
  * One protocol tick = at most one CAN frame per motor; every frame the motor
- * receives is answered with a type 2 feedback frame, collected here.
+ * receives is answered with an MIT feedback frame, collected here.
  */
 
 #ifndef MEGA_CAN_MOTORS_H_
@@ -15,12 +15,13 @@
 
 #include "proto.h"
 
-/* Start the buses and set each motor's CAN_TIMEOUT (motor-side watchdog). */
+/* Start the buses and probe each motor with a Stop frame (it answers with feedback). */
 int motors_init(void);
 
 /*
  * One tick. cmd[i] is motor i's slot from the command packet. While !armed,
- * MODE_RUN is treated as MODE_OFF.
+ * MODE_RUN is treated as MODE_OFF. MODE_RUN is also ignored (Stop is sent) while the
+ * motor's feedback reports a fault, until MODE_CLEAR_FAULT.
  */
 void motors_apply(const struct proto_cmd_motor cmd[PROTO_NUM_MOTORS], bool armed);
 
