@@ -6,6 +6,7 @@
  * crosscheck_proto.py:
  *   test_proto encode        -> hex of a state packet with fixed test values
  *   test_proto decode <hex>  -> the fields of a command packet, one per line
+ *   test_proto check <hex>   -> "ok" or "bad": proto_command_header_ok()
  * All test values are exact in binary floating point, so compares are exact.
  */
 
@@ -67,25 +68,35 @@ static void encode(void)
 	printf("\n");
 }
 
-static int decode(const char *hex)
+static int parse_hex(const char *hex, struct proto_command *c)
 {
-	struct proto_command c;
-	uint8_t *b = (uint8_t *)&c;
+	uint8_t *b = (uint8_t *)c;
 
-	if (strlen(hex) != 2 * sizeof(c)) {
+	if (strlen(hex) != 2 * sizeof(*c)) {
 		printf("bad length %zu\n", strlen(hex));
 		return 1;
 	}
-	for (size_t i = 0; i < sizeof(c); i++) {
+	for (size_t i = 0; i < sizeof(*c); i++) {
 		unsigned int v;
 
 		sscanf(&hex[2 * i], "%2x", &v);
 		b[i] = (uint8_t)v;
 	}
+	return 0;
+}
+
+static int decode(const char *hex)
+{
+	struct proto_command c;
+
+	if (parse_hex(hex, &c) != 0) {
+		return 1;
+	}
 	printf("magic %.4s\nversion %u\ntype %u\ncount %u\nseq %u\ntime_us %u\n", c.hdr.magic,
 	       c.hdr.version, c.hdr.type, c.hdr.count, c.hdr.seq, c.hdr.time_us);
 	for (int i = 0; i < PROTO_NUM_MOTORS; i++) {
-		printf("m%d %u %.9g %.9g %.9g %.9g %.9g\n", i, c.motor[i].mode,
+		printf("m%d %u %u %u %.9g %.9g %.9g %.9g %.9g\n", i, c.motor[i].mode,
+		       c.motor[i].proto, c.motor[i].can_id,
 		       (double)c.motor[i].p_des, (double)c.motor[i].v_des, (double)c.motor[i].kp,
 		       (double)c.motor[i].kd, (double)c.motor[i].tau_ff);
 	}
@@ -101,6 +112,15 @@ int main(int argc, char **argv)
 	if (argc == 3 && strcmp(argv[1], "decode") == 0) {
 		return decode(argv[2]);
 	}
-	fprintf(stderr, "usage: test_proto encode | decode <hex>\n");
+	if (argc == 3 && strcmp(argv[1], "check") == 0) {
+		struct proto_command c;
+
+		if (parse_hex(argv[2], &c) != 0) {
+			return 1;
+		}
+		printf("%s\n", proto_command_header_ok(&c) ? "ok" : "bad");
+		return 0;
+	}
+	fprintf(stderr, "usage: test_proto encode | decode <hex> | check <hex>\n");
 	return 2;
 }

@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * The four Robstride motors, one per CAN bus (motor i on can<i>).
- * One protocol tick = at most one CAN frame per motor; every frame the motor
- * receives is answered with a type 2 feedback frame, collected here.
+ * Each motor speaks either the Robstride private protocol (29-bit IDs) or the
+ * MIT protocol (11-bit IDs), chosen per slot by the Jetson (protocol v4).
+ * One protocol tick = at most one CAN frame per motor; the motor answers each
+ * frame (type 2 feedback / MIT Response 1), collected here.
  */
 
 #ifndef MEGA_CAN_MOTORS_H_
@@ -20,9 +22,12 @@ int motors_init(void);
 
 /*
  * One tick. cmd[i] is motor i's slot from the command packet. While !armed,
- * MODE_RUN is treated as MODE_OFF.
+ * MODE_RUN is treated as MODE_OFF. A slot's proto/can_id only change while both
+ * its current and its new mode are OFF; otherwise the old values stay, the slot
+ * is held OFF this tick and PROTO_FLAG_PROTO_REJECTED is returned.
+ * Returns state flags to OR into the reply (0 or PROTO_FLAG_PROTO_REJECTED).
  */
-void motors_apply(const struct proto_cmd_motor cmd[PROTO_NUM_MOTORS], bool armed);
+uint32_t motors_apply(const struct proto_cmd_motor cmd[PROTO_NUM_MOTORS], bool armed);
 
 /* Stop every motor (watchdog trip). */
 void motors_all_off(void);

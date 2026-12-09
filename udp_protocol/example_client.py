@@ -48,6 +48,8 @@ def main():
     ap.add_argument("--rate", type=float, default=500.0, help="packets per second")
     ap.add_argument("--seconds", type=float, default=10.0)
     ap.add_argument("--csv", help="log every state packet to this file")
+    ap.add_argument("--proto", choices=["private", "mit"], default="private",
+                    help="CAN protocol for every motor (v4; set while all OFF)")
     args = ap.parse_args()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -61,6 +63,7 @@ def main():
         writer = csv.writer(fh)
         writer.writerow(csv_header())
 
+    proto = p.PROTO_MIT if args.proto == "mit" else p.PROTO_RS_PRIVATE
     period = 1.0 / args.rate
     next_tick = time.monotonic()
     last_print = 0.0
@@ -72,11 +75,13 @@ def main():
         seq += 1
         if t < 0.1:
             # Safe start: all off (also re-arms after a watchdog trip).
-            cmds = [p.MotorCommand() for _ in range(p.NUM_MOTORS)]
+            # v4: proto/can_id are set here, while every motor is OFF.
+            cmds = [p.MotorCommand(proto=proto) for _ in range(p.NUM_MOTORS)]
         else:
+            # Keep sending the same proto: a change while running is rejected.
             cmds = [p.MotorCommand(mode=p.MODE_RUN,
                                    p_des=0.5 * math.sin(2 * math.pi * 0.5 * t + i),
-                                   kp=20.0, kd=0.5)
+                                   kp=20.0, kd=0.5, proto=proto)
                     for i in range(p.NUM_MOTORS)]
         sock.sendto(p.pack_command(seq, int(t * 1e6), cmds), board)
         try:
@@ -91,6 +96,8 @@ def main():
                 writer.writerow(csv_row(t, s))
             if s.flags & p.FLAG_WATCHDOG_TRIPPED:
                 print("board reports watchdog trip")
+            if s.flags & p.FLAG_PROTO_REJECTED:
+                print("board rejected a proto/can_id change (only allowed while OFF)")
             bad = [i for i, m in enumerate(s.motors)
                    if m.status in (p.MOTOR_FAULT, p.MOTOR_NO_REPLY)]
             if bad:
@@ -112,8 +119,8 @@ def main():
 
     # Leave the motors off on exit.
     seq += 1
-    sock.sendto(p.pack_command(seq, 0, [p.MotorCommand() for _ in range(p.NUM_MOTORS)]),
-                board)
+    sock.sendto(p.pack_command(seq, 0, [p.MotorCommand(proto=proto)
+                                        for _ in range(p.NUM_MOTORS)]), board)
     if writer:
         fh.close()
         print(f"wrote {args.csv}")

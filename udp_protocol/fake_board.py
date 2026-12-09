@@ -13,6 +13,11 @@ It follows the same safety rules the firmware will:
   - SET_ZERO acts once, on the tick a slot changes to it
   - packets with seq <= the last one used are dropped; a watchdog trip resets
     that, so a restarted client (seq back at 1) is accepted
+  - protocol v4: a slot's proto/can_id only change while that slot is OFF and
+    stays OFF in the packet; otherwise the old values stay, the slot is held
+    OFF and FLAG_PROTO_REJECTED is set in the reply. Commands are clamped to
+    the slot's protocol limits (MIT velocity +-33 rad/s). The state echoes
+    can_id (it has no proto field).
 """
 
 import argparse
@@ -45,11 +50,8 @@ def clamp(x, lo, hi):
 
 
 def clamp_command(c):
-    """Clamp to the Robstride 02 ranges, like the firmware does before CAN."""
-    return p.MotorCommand(c.mode, clamp(c.p_des, -p.P_MAX, p.P_MAX),
-                          clamp(c.v_des, -p.V_MAX, p.V_MAX),
-                          clamp(c.kp, 0.0, p.KP_MAX), clamp(c.kd, 0.0, p.KD_MAX),
-                          clamp(c.tau_ff, -p.T_MAX, p.T_MAX))
+    """Clamp to the slot protocol's Robstride 02 ranges, like the firmware does."""
+    return p.clamp_command(c)
 
 
 class FakeBoard:
@@ -65,9 +67,11 @@ class FakeBoard:
         self.temp = [AMBIENT_C] * p.NUM_MOTORS
         self.t0 = time.monotonic()
         self.last_cmd_time = None
+        self.default_ids = [i + 1 for i in range(p.NUM_MOTORS)]  # motor CAN IDs 1..4
+        self.proto = [p.PROTO_RS_PRIVATE] * p.NUM_MOTORS
         for i, m in enumerate(self.state.motors):
             m.bus = i               # one motor per CAN bus (can0..can3)
-            m.can_id = i + 1        # motor CAN IDs 1..4
+            m.can_id = self.default_ids[i]
 
     def now_us(self):
         return int((time.monotonic() - self.t0) * 1e6)
@@ -78,6 +82,7 @@ class FakeBoard:
         self.armed = False
         self.state.flags |= p.FLAG_WATCHDOG_TRIPPED
         self.cmds = [p.MotorCommand() for _ in range(p.NUM_MOTORS)]
+        self.last_modes = [p.MODE_OFF] * p.NUM_MOTORS
         # A restarted Jetson program starts seq over at 1: accept it.
         self.state.last_cmd_seq = 0
 
@@ -91,6 +96,7 @@ class FakeBoard:
             self.armed = True
             self.state.flags &= ~p.FLAG_WATCHDOG_TRIPPED
         for i, c in enumerate(cmds):
+            c = self.update_protocol(i, c)
             c = clamp_command(c)
             if c.mode == p.MODE_SET_ZERO and self.last_modes[i] != p.MODE_SET_ZERO:
                 self.zero_offset[i] = self.q[i]
@@ -99,6 +105,22 @@ class FakeBoard:
             self.cmds[i] = c
             self.last_modes[i] = c.mode
         return True
+
+    def update_protocol(self, i, c):
+        """v4 rule: proto/can_id change only while the slot is and stays OFF."""
+        m = self.state.motors[i]
+        want_id = c.can_id or self.default_ids[i]
+        if (c.proto, want_id) == (self.proto[i], m.can_id):
+            return c
+        if (c.proto not in (p.PROTO_RS_PRIVATE, p.PROTO_MIT)
+                or self.last_modes[i] != p.MODE_OFF or c.mode != p.MODE_OFF):
+            self.state.flags |= p.FLAG_PROTO_REJECTED
+            return p.MotorCommand(proto=self.proto[i], can_id=m.can_id)  # held OFF
+        self.proto[i] = c.proto
+        m.can_id = want_id
+        print(f"motor {i}: now {'MIT' if c.proto == p.PROTO_MIT else 'private'}, "
+              f"id 0x{want_id:02x}")
+        return c
 
     def step_physics(self, dt):
         n = max(1, int(dt / PHYS_DT))
@@ -189,7 +211,7 @@ class FakeBoard:
             self.state.seq += 1
             self.state.time_us = self.now_us()
             sock.sendto(p.pack_state(self.state), addr)
-            self.state.flags &= ~p.FLAG_BAD_PACKET
+            self.state.flags &= ~(p.FLAG_BAD_PACKET | p.FLAG_PROTO_REJECTED)
 
 
 def main():

@@ -25,7 +25,9 @@ def check(cond, what):
 
 # Python -> C: command packet
 cmds = [p.MotorCommand(mode=i % 3, p_des=i + 0.5, v_des=-(i + 0.25), kp=10.0 * (i + 1),
-                       kd=0.125 * (i + 1), tau_ff=-1.5 * i) for i in range(p.NUM_MOTORS)]
+                       kd=0.125 * (i + 1), tau_ff=-1.5 * i,
+                       proto=p.PROTO_MIT if i % 2 else p.PROTO_RS_PRIVATE,
+                       can_id=(0x7F, 0x01, 0x00, 0xFF)[i]) for i in range(p.NUM_MOTORS)]
 pkt = p.pack_command(0xDEADBEEF, 123456, cmds)
 out = subprocess.run([EXE, "decode", pkt.hex()], capture_output=True, text=True,
                      check=True).stdout.split("\n")
@@ -39,8 +41,28 @@ check(int(fields["time_us"]) == 123456, "time_us")
 for i, c in enumerate(cmds):
     got = fields[f"m{i}"].split()
     check(int(got[0]) == c.mode, f"m{i} mode")
+    check(int(got[1]) == c.proto, f"m{i} proto {got[1]} != {c.proto}")
+    check(int(got[2]) == c.can_id, f"m{i} can_id {got[2]} != {c.can_id}")
     want = [c.p_des, c.v_des, c.kp, c.kd, c.tau_ff]
-    check([float(x) for x in got[1:]] == want, f"m{i} floats {got[1:]} != {want}")
+    check([float(x) for x in got[3:]] == want, f"m{i} floats {got[3:]} != {want}")
+
+
+def c_check(data):
+    return subprocess.run([EXE, "check", data.hex()], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+# v4 accepted, v3 (same size, same layout otherwise) rejected, on both sides
+check(c_check(pkt) == "ok", "C accepts v4")
+v3 = bytearray(pkt)
+v3[4] = 3
+check(c_check(bytes(v3)) == "bad", "C rejects v3")
+try:
+    p.unpack_command(bytes(v3))
+    check(False, "Python rejects v3")
+except ValueError:
+    pass
+check(p.unpack_command(pkt)[2] == cmds, "Python round trip")
 
 # C -> Python: state packet
 raw = bytes.fromhex(subprocess.run([EXE, "encode"], capture_output=True, text=True,

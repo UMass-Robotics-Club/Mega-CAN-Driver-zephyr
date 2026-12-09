@@ -43,7 +43,14 @@ enum rs_type {
 	RS_TYPE_PARAM_READ = 17,
 	RS_TYPE_PARAM_WRITE = 18,
 	RS_TYPE_FAULT = 21,
+	RS_TYPE_SAVE = 22,         /* save 0x20xx parameters (incl. CAN_TIMEOUT) */
+	RS_TYPE_SET_PROTOCOL = 25, /* takes effect after a power cycle */
 };
+
+/* Type 25 F_CMD: the motor's protocol after the next power cycle */
+#define RS_PROTOCOL_PRIVATE 0
+#define RS_PROTOCOL_CANOPEN 1
+#define RS_PROTOCOL_MIT     2
 
 /* Control ranges (manual 4.1.2; P_MAX per 4.2.3 is 12.57 = 4*pi) */
 #define RS_P_MAX  12.566370614f /* rad */
@@ -124,6 +131,13 @@ void rs_build_param_write_u32(struct rs_frame *f, uint8_t host_id, uint8_t motor
 			      uint16_t index, uint32_t value);
 void rs_build_param_write_float(struct rs_frame *f, uint8_t host_id, uint8_t motor_id,
 				uint16_t index, float value);
+/*
+ * Bench tools only: the gateway never sends these on its own.
+ * Type 22: data 01..08, makes type-18 writes (e.g. CAN_TIMEOUT) survive power-off.
+ * Type 25: data 01 02 03 04 05 06 F_CMD 00, F_CMD = RS_PROTOCOL_*; power-cycle to apply.
+ */
+void rs_build_save(struct rs_frame *f, uint8_t host_id, uint8_t motor_id);
+void rs_build_set_protocol(struct rs_frame *f, uint8_t host_id, uint8_t motor_id, uint8_t f_cmd);
 
 /* Motor -> board. Return 0 on success, -1 if the frame isn't that type. */
 int rs_parse_feedback(const struct rs_frame *f, struct rs_feedback *out);

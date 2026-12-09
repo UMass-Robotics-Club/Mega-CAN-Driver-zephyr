@@ -2,7 +2,8 @@
  * Copyright (c) 2026
  * SPDX-License-Identifier: Apache-2.0
  *
- * Mega-CAN gateway firmware: Jetson <-> UDP (protocol v3) <-> 4 Robstride motors.
+ * Mega-CAN gateway firmware: Jetson <-> UDP (protocol v4) <-> 4 Robstride motors,
+ * each on the Robstride private or the MIT CAN protocol (chosen per slot).
  *
  * Same rules as udp_protocol/fake_board.py, which the software team codes
  * against:
@@ -11,7 +12,9 @@
  *   - after that (and at boot) MODE_RUN is ignored until one all-OFF packet
  *   - packets with seq <= the last one used are dropped; a watchdog trip
  *     resets that, so a restarted Jetson program (seq back at 1) is accepted
- *   - bad packets set FLAG_BAD_PACKET in the next reply
+ *   - bad packets (v3 included) set FLAG_BAD_PACKET in the next reply
+ *   - a slot's proto/can_id change only while that slot is OFF; otherwise
+ *     FLAG_PROTO_REJECTED is set in that reply and the slot is held OFF
  *
  * Foot sensors, ToF and power are reported as "no data" until their hardware
  * details are known.
@@ -46,12 +49,6 @@ static int64_t last_cmd_ms; /* 0 = no command since boot */
 static uint32_t now_us(void)
 {
 	return (uint32_t)k_ticks_to_us_floor64(k_uptime_ticks());
-}
-
-static bool header_ok(const struct proto_command *c)
-{
-	return memcmp(c->hdr.magic, PROTO_MAGIC, 4) == 0 && c->hdr.version == PROTO_VERSION &&
-	       c->hdr.type == PROTO_TYPE_COMMAND && c->hdr.count == PROTO_NUM_MOTORS;
 }
 
 static bool all_off(const struct proto_command *c)
@@ -144,7 +141,7 @@ int main(void)
 		if (len < 0) {
 			continue;
 		}
-		if (len != sizeof(cmd) || !header_ok(&cmd)) {
+		if (len != sizeof(cmd) || !proto_command_header_ok(&cmd)) {
 			flags |= PROTO_FLAG_BAD_PACKET;
 			continue;
 		}
@@ -162,10 +159,10 @@ int main(void)
 			flags &= ~PROTO_FLAG_WATCHDOG_TRIPPED;
 		}
 
-		motors_apply(cmd.motor, armed);
+		flags |= motors_apply(cmd.motor, armed);
 		motors_wait_feedback(K_USEC(FEEDBACK_WAIT_US));
 		send_state(sock, (struct sockaddr *)&from, from_len);
-		flags &= ~PROTO_FLAG_BAD_PACKET;
+		flags &= ~(PROTO_FLAG_BAD_PACKET | PROTO_FLAG_PROTO_REJECTED);
 	}
 	return 0;
 }

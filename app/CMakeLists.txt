@@ -12,6 +12,7 @@ project(mega_can_gateway)
 
 target_sources(app PRIVATE
 	src/main.c
+	src/mit.c
 	src/motors.c
 	src/robstride.c
 )

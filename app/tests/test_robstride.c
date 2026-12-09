@@ -178,6 +178,22 @@ static void test_feedback(void)
 	CHECK(rs_parse_feedback(&not_fb, &fb) == -1);
 }
 
+/* manual 4.1.12 (type 25) and 4.1.9 (type 22): host 0xFD, motor 0x7F */
+static void test_set_protocol_and_save(void)
+{
+	struct rs_frame f;
+	const uint8_t to_mit[8] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x02, 0x00};
+	const uint8_t to_private[8] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x00, 0x00};
+	const uint8_t save[8] = {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08};
+
+	rs_build_set_protocol(&f, 0xFD, 0x7F, RS_PROTOCOL_MIT);
+	check_frame(&f, 0x1900FD7F, to_mit, "type 25 -> MIT");
+	rs_build_set_protocol(&f, 0xFD, 0x7F, RS_PROTOCOL_PRIVATE);
+	check_frame(&f, 0x1900FD7F, to_private, "type 25 -> private");
+	rs_build_save(&f, 0xFD, 0x7F);
+	check_frame(&f, 0x1600FD7F, save, "type 22 save");
+}
+
 int main(void)
 {
 	test_param_write_manual();
@@ -186,6 +202,7 @@ int main(void)
 	test_control();
 	test_scaling_roundtrip();
 	test_feedback();
+	test_set_protocol_and_save();
 
 	if (failures) {
 		printf("%d check(s) FAILED\n", failures);
