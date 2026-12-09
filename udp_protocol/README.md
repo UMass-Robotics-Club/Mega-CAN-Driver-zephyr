@@ -1,6 +1,8 @@
 # Mega-CAN UDP protocol tools
 
-Python tools for the Jetson <-> Mega-CAN UDP link (**protocol v3, draft**).
+Python tools for the Jetson <-> Mega-CAN UDP link (**protocol v4, draft**).
+v4 lets each motor run the Robstride **private** or the **MIT** CAN protocol, chosen per
+slot from the Jetson; packet sizes are the same as v3, but v3 packets are rejected.
 No dependencies beyond Python 3.8+.
 
 | File | What it is |
@@ -24,6 +26,8 @@ board until their hardware is wired up.
 ```
 python3 fake_board.py --host 127.0.0.1
 python3 example_client.py --board 127.0.0.1 --seconds 10 --csv run.csv
+python3 example_client.py --board 127.0.0.1 --proto mit     # every slot on MIT
+python3 protocol.py                                         # self-test
 ```
 
 On the real network the board is `192.168.10.2`, UDP port `5000` (the client's
@@ -40,10 +44,25 @@ defaults). Give the Jetson `192.168.10.1/24` on that interface.
 - **Sequence numbers:** commands with `seq <=` the last accepted one are dropped. A
   watchdog trip resets this, so a restarted Jetson program can start again at 1.
 - `MODE_SET_ZERO` acts once, on the tick a motor's slot changes to it.
-- The board **clamps** commands to the Robstride 02 limits: position ±4π rad,
-  velocity ±44 rad/s, Kp 0-500, Kd 0-5, torque ±17 N·m (`P_MAX`... in `protocol.py`).
+- The board **clamps** commands to the slot protocol's Robstride 02 limits
+  (`limits()` / `clamp_command()` in `protocol.py`):
 
-## Byte layout (v3)
+  | | Private | MIT |
+  | --- | --- | --- |
+  | position | ±4π rad | ±12.57 rad |
+  | velocity | ±44 rad/s | **±33 rad/s** |
+  | Kp / Kd | 0-500 / 0-5 | 0-500 / 0-5 |
+  | torque | ±17 N·m | ±17 N·m |
+
+- **Protocol and CAN ID (v4):** every command slot carries `proto` (0 private, 1 MIT) and
+  `can_id` (0 = board default, 0x7F on the real board). Send the same values in every
+  packet. A change is accepted only while that slot is OFF on the board **and** OFF in the
+  packet, so set them in the arming (all-OFF) packet. Otherwise the board keeps the old
+  values, holds that slot OFF for the tick and sets `FLAG_PROTO_REJECTED` (bit 2).
+  The board never switches a motor's own protocol; that is a bench job (power cycle needed),
+  see `docs/MCAN_V4_MIT_CHANGES.md`.
+
+## Byte layout (v4)
 
 Everything is **little-endian**, no gaps except the ones marked pad.
 Floats are IEEE-754 32-bit.
@@ -53,7 +72,7 @@ Floats are IEEE-754 32-bit.
 | Offset | Type | Field |
 | --- | --- | --- |
 | 0 | char[4] | magic `"MCAN"` |
-| 4 | u8 | version = 3 |
+| 4 | u8 | version = 4 |
 | 5 | u8 | type: 1 = command, 2 = state |
 | 6 | u16 | motor count = 4 |
 | 8 | u32 | seq (sender's own counter) |
@@ -66,7 +85,9 @@ Header, then 4 motor slots of 24 bytes at offsets 16, 40, 64, 88:
 | +Offset | Type | Field |
 | --- | --- | --- |
 | 0 | u8 | mode: 0 off, 1 run, 2 set zero |
-| 1 | 3 pad | |
+| 1 | u8 | proto: 0 Robstride private, 1 MIT (v4) |
+| 2 | u8 | motor CAN ID, 0 = board default (v4) |
+| 3 | 1 pad | |
 | 4 | f32 | p_des (rad) |
 | 8 | f32 | v_des (rad/s) |
 | 12 | f32 | kp |
@@ -80,7 +101,7 @@ Motor torque = kp·(p_des − p) + kd·(v_des − v) + tau_ff, computed inside t
 | Offset | Size | Block |
 | --- | --- | --- |
 | 0 | 16 | header |
-| 16 | 8 | u32 last_cmd_seq, u32 flags (bit0 watchdog tripped, bit1 bad packet) |
+| 16 | 8 | u32 last_cmd_seq, u32 flags (bit0 watchdog tripped, bit1 bad packet, bit2 proto/can_id change rejected) |
 | 24 | 4 × 20 | motors |
 | 104 | 6 × 4 | CAN bus health |
 | 128 | 4 × 12 | feet |
@@ -94,7 +115,7 @@ Motor slot (20 bytes):
 | 0 | u8 | status: 0 off, 1 running, 2 fault, 3 no reply |
 | 1 | u8 | CAN bus (0-5) |
 | 2 | u8 | motor CAN ID |
-| 3 | u8 | fault bits: 0 undervoltage, 1 overcurrent, 2 over-temp, 3 encoder, 4 overload, 5 uncalibrated |
+| 3 | u8 | fault bits: 0 undervoltage, 1 overcurrent, 2 over-temp, 3 encoder, 4 overload, 5 uncalibrated (MIT motors: read ~10x/s with Command 5; driver-IC and overvoltage faults have no bit but still give status 2) |
 | 4 | f32 | position (rad) |
 | 8 | f32 | velocity (rad/s) |
 | 12 | f32 | torque (N·m) |
@@ -112,7 +133,7 @@ f32 mag x, y, z (µT).
 Power (12 bytes): f32 bus voltage (V), f32 bus current (A), u32 power-good bits
 (bit0 battery, bit1 motor rail, bit2 logic rail).
 
-## Still placeholders (may change before v3 is final)
+## Still placeholders (may change before v4 is final)
 
 - Foot count (4) and units; foot sensors are CAN boards whose frame format is not settled.
 - ToF count (4) and fields.

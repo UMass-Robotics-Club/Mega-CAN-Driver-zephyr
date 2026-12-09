@@ -1,5 +1,55 @@
 # Mega-CAN firmware status
 
+## 2026-12-09: protocol v4, MIT motor protocol (branch `mcan-v4-mit`, uncommitted)
+
+Plan and every decision: `docs/MCAN_V4_MIT_CHANGES.md`. **Not run on hardware.**
+
+**What changed**
+- UDP protocol **v4**. Command slot bytes 1-2 (the old pad) are now `proto` (0 Robstride
+  private, 1 MIT) and `can_id` (0 = board default 0x7F). Sizes unchanged: command 112 B,
+  state 268 B. v3 packets are rejected (`FLAG_BAD_PACKET`).
+- New state flag `FLAG_PROTO_REJECTED` (bit 2): a slot's proto/can_id only change while it
+  is OFF on the board and OFF in the packet; otherwise old values kept, slot held OFF.
+- Per-protocol limits (board and `protocol.clamp_command`):
+
+  | | Private | MIT |
+  |---|---|---|
+  | position | ±4π rad | ±12.57 rad |
+  | velocity | ±44 rad/s | ±33 rad/s |
+  | Kp / Kd | 0-500 / 0-5 | 0-500 / 0-5 |
+  | torque | ±17 N·m | ±17 N·m |
+
+- Firmware: `app/src/mit.{c,h}` (MIT frames, pure C), `rs_build_set_protocol` (type 25) and
+  `rs_build_save` (type 22) in `robstride.c` (bench use only, never sent by the gateway),
+  `motors.c` dispatches per slot, adds a standard-ID RX filter, sends MIT stop on watchdog,
+  and polls MIT faults with Command 5 every 20th tick per motor.
+- Tests: `test_mit.c` (new), type 25/22 in `test_robstride.c`, proto/can_id + v3 rejection
+  in `test_proto.c`/`crosscheck_proto.py`, `python udp_protocol/protocol.py` self-test.
+  Windows: `mingw32-make -C app/tests CC=gcc PYTHON=python`. **All pass.**
+- `west build -b mega_can app`: builds, no warnings, 190,696 B flash (main: 189,016 B).
+  Lite (`-DEXTRA_CONF_FILE=lite.conf`) also builds.
+- Fake board and `example_client.py --proto mit` speak v4; UDP loop tested on localhost.
+
+**MIT ID-bit constants** (`mit.h`, `/* VERIFY ON BENCH */`): bits 10-8 = 0 for Commands 1-9,
+1 for Command 10 (position), 2 for Command 11 (velocity).
+
+**Unverified on hardware (bench, in this order)**
+1. Recovery: MIT Command 8 `FF FF FF FF FF FF 00 FD` + power cycle returns a motor to
+   private. Test first.
+2. CAN_TIMEOUT in MIT mode: write 0x7028 in private mode, save with type 22, power-cycle,
+   read back, then switch. Does it still fire in MIT?
+3. ID bits 10-8 values above; the host ID MIT replies use (the filter takes all 11-bit IDs
+   for now).
+4. MIT temperature byte order (big-endian assumed), Cmd 5 fault word byte order
+   (little-endian assumed), 12-bit full scale 4095 vs the manual's "4096".
+5. An MIT motor holds its last Command 3 setpoint across the tick spent on a fault read.
+
+**Not done here:** the bench tool that sends type 25 / type 22 / Command 8 (builders exist
+and are tested); `mega_can.hpp` / `shoemass_hardware_bridge` live outside this repo and
+need `proto`, `can_id` at slot bytes 1-2 and version 4.
+
+---
+
 Last updated 2026-09-28, evening (Claude session "GIGE WHOLE"). **Nothing here has run on
 the real board yet.** Everything below builds; none of it is bench-tested.
 

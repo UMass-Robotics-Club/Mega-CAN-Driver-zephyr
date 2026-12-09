@@ -2,7 +2,7 @@
  * Copyright (c) 2026
  * SPDX-License-Identifier: Apache-2.0
  *
- * Jetson <-> Mega-CAN UDP protocol v3: the C side of udp_protocol/protocol.py.
+ * Jetson <-> Mega-CAN UDP protocol v4: the C side of udp_protocol/protocol.py.
  *
  * protocol.py is the source of truth. Every struct here mirrors one of its
  * struct.Struct formats field for field ('<' = little-endian, no implicit
@@ -16,6 +16,7 @@
 #ifndef MEGA_CAN_PROTO_H_
 #define MEGA_CAN_PROTO_H_
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -24,7 +25,7 @@ extern "C" {
 #endif
 
 #define PROTO_MAGIC   "MCAN"
-#define PROTO_VERSION 3
+#define PROTO_VERSION 4
 #define PROTO_PORT    5000
 
 #define PROTO_TYPE_COMMAND 1
@@ -39,6 +40,14 @@ extern "C" {
 #define PROTO_MODE_OFF      0
 #define PROTO_MODE_RUN      1
 #define PROTO_MODE_SET_ZERO 2
+
+/* CAN protocol a motor speaks (command slot byte 1). UDP values only: the
+ * motor's own F_CMD numbering (0 private, 1 CANopen, 2 MIT) is different. */
+#define PROTO_RS_PRIVATE 0
+#define PROTO_MIT        1
+
+/* can_id = 0 in a command slot: use the board's default ID for that slot */
+#define PROTO_CAN_ID_DEFAULT 0
 
 /* Motor status (state) */
 #define PROTO_MOTOR_OFF      0
@@ -55,6 +64,7 @@ extern "C" {
 /* State flags */
 #define PROTO_FLAG_WATCHDOG_TRIPPED (1U << 0)
 #define PROTO_FLAG_BAD_PACKET       (1U << 1)
+#define PROTO_FLAG_PROTO_REJECTED   (1U << 2) /* proto/can_id change while not OFF */
 
 #define PROTO_PACKED __attribute__((packed))
 
@@ -68,10 +78,12 @@ struct PROTO_PACKED proto_header {
 	uint32_t time_us;
 };
 
-/* CMD_MOTOR = "<B3xfffff" */
+/* CMD_MOTOR = "<BBBxfffff" */
 struct PROTO_PACKED proto_cmd_motor {
 	uint8_t mode;
-	uint8_t pad[3];
+	uint8_t proto;  /* PROTO_RS_PRIVATE / PROTO_MIT */
+	uint8_t can_id; /* 0 = board default */
+	uint8_t pad;
 	float p_des;
 	float v_des;
 	float kp;
@@ -158,6 +170,19 @@ _Static_assert(offsetof(struct proto_state, tof) == 176, "tof @176");
 _Static_assert(offsetof(struct proto_state, power) == 256, "power @256");
 _Static_assert(sizeof(float) == 4, "IEEE-754 single");
 _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "protocol is little-endian");
+_Static_assert(offsetof(struct proto_cmd_motor, proto) == 1, "proto @1");
+_Static_assert(offsetof(struct proto_cmd_motor, can_id) == 2, "can_id @2");
+_Static_assert(offsetof(struct proto_cmd_motor, p_des) == 4, "p_des @4");
+
+/* Header check for a received command; any other version (v3 included) fails. */
+static inline bool proto_command_header_ok(const struct proto_command *c)
+{
+	const char *m = PROTO_MAGIC;
+
+	return c->hdr.magic[0] == m[0] && c->hdr.magic[1] == m[1] && c->hdr.magic[2] == m[2] &&
+	       c->hdr.magic[3] == m[3] && c->hdr.version == PROTO_VERSION &&
+	       c->hdr.type == PROTO_TYPE_COMMAND && c->hdr.count == PROTO_NUM_MOTORS;
+}
 
 #ifdef __cplusplus
 }

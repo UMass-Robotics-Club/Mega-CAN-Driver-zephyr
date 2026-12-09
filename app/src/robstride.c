@@ -139,6 +139,23 @@ void rs_build_param_write_float(struct rs_frame *f, uint8_t host_id, uint8_t mot
 	rs_build_param_write_u32(f, host_id, motor_id, index, raw);
 }
 
+void rs_build_save(struct rs_frame *f, uint8_t host_id, uint8_t motor_id)
+{
+	rs_frame_init(f, RS_TYPE_SAVE, host_id, motor_id);
+	for (int i = 0; i < 8; i++) {
+		f->data[i] = (uint8_t)(i + 1);
+	}
+}
+
+void rs_build_set_protocol(struct rs_frame *f, uint8_t host_id, uint8_t motor_id, uint8_t f_cmd)
+{
+	rs_frame_init(f, RS_TYPE_SET_PROTOCOL, host_id, motor_id);
+	for (int i = 0; i < 6; i++) {
+		f->data[i] = (uint8_t)(i + 1);
+	}
+	f->data[6] = f_cmd;
+}
+
 int rs_parse_feedback(const struct rs_frame *f, struct rs_feedback *out)
 {
 	uint16_t area2 = (uint16_t)((f->id >> RS_ID_AREA2_SHIFT) & RS_ID_AREA2_MASK);
