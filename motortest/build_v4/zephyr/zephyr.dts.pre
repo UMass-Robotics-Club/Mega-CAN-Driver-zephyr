@@ -1,0 +1,1000 @@
+# 0 "C:/zephyr/zephyr/misc/empty_file.c"
+# 0 "<built-in>"
+# 0 "<command-line>"
+# 1 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can.dts" 1
+# 13 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can.dts"
+/dts-v1/;
+# 1 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/pic32cz_ca80/pic32cz8110ca80208.dtsi" 1 3 4
+
+
+
+
+
+
+# 1 "C:/zephyr/zephyr/dts/common/mem.h" 1 3 4
+# 8 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/pic32cz_ca80/pic32cz8110ca80208.dtsi" 2 3 4
+# 1 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/common/pic32cz_ca_208.dtsi" 1 3 4
+
+
+
+
+
+
+# 1 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/common/pic32cz_ca.dtsi" 1 3 4
+
+
+
+
+
+
+# 1 "C:/zephyr/zephyr/dts/arm/armv7-m.dtsi" 1 3 4
+
+
+# 1 "C:/zephyr/zephyr/dts/common/skeleton.dtsi" 1 3 4
+# 9 "C:/zephyr/zephyr/dts/common/skeleton.dtsi" 3 4
+/ {
+ #address-cells = <1>;
+ #size-cells = <1>;
+
+ chosen {};
+
+ aliases {};
+};
+# 4 "C:/zephyr/zephyr/dts/arm/armv7-m.dtsi" 2 3 4
+
+/ {
+ soc {
+  #address-cells = <1>;
+  #size-cells = <1>;
+  compatible = "simple-bus";
+  interrupt-parent = <&nvic>;
+  ranges;
+
+  nvic: interrupt-controller@e000e100 {
+   #address-cells = <1>;
+   compatible = "arm,v7m-nvic";
+   reg = <0xe000e100 0xc00>;
+   interrupt-controller;
+   #interrupt-cells = <2>;
+  };
+
+  systick: timer@e000e010 {
+   compatible = "arm,armv7m-systick";
+   reg = <0xe000e010 0x10>;
+  };
+ };
+};
+# 8 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/common/pic32cz_ca.dtsi" 2 3 4
+# 1 "C:/zephyr/zephyr/include/zephyr/dt-bindings/gpio/gpio.h" 1 3 4
+# 9 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/common/pic32cz_ca.dtsi" 2 3 4
+# 1 "C:/zephyr/zephyr/include/zephyr/dt-bindings/clock/mchp_pic32cz_ca_clock.h" 1 3 4
+# 10 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/common/pic32cz_ca.dtsi" 2 3 4
+
+/ {
+ cpus {
+  #address-cells = <1>;
+  #size-cells = <0>;
+
+  cpu0: cpu@0 {
+   device_type = "cpu";
+   compatible = "arm,cortex-m7";
+   reg = <0>;
+   #address-cells = <1>;
+   #size-cells = <1>;
+
+   mpu: mpu@e000ed90 {
+    compatible = "arm,armv7m-mpu";
+    reg = <0xe000ed90 0x40>;
+   };
+  };
+ };
+
+ soc {
+  sram0: memory@20020000 {
+   compatible = "mmio-sram";
+  };
+
+  nvmctrl: flash-controller@44002000 {
+   compatible = "microchip,nvmctrl-g3";
+   reg = <0x44002000 0x7c>, <0x44004000 0x60>;
+   reg-names = "fcw", "fcr";
+   clocks = <&mclkperiph (((9) << 26) | ((0) << 20) | ((2) << 14) | ((0x3f) << 8) | 2)>,
+     <&mclkperiph (((9) << 26) | ((0) << 20) | ((3) << 14) | ((0x3f) << 8) | 3)>,
+     <&mclkperiph (((9) << 26) | ((0) << 20) | ((4) << 14) | ((0x3f) << 8) | 4)>,
+     <&mclkperiph (((9) << 26) | ((0) << 20) | ((5) << 14) | ((0x3f) << 8) | 5)>;
+   clock-names = "mclk-fcw-ahb", "mclk-fcw-apb",
+          "mclk-fcr-ahb", "mclk-fcr-apb";
+   clock-parent = <&clock>;
+   interrupts = <0 0>, <1 0>, <2 0>;
+   interrupt-names = "fcw", "eccerr", "crcerr";
+   #address-cells = <1>;
+   #size-cells = <1>;
+   ranges;
+
+   flash0: flash@8000000 {
+    compatible = "microchip,flash-g3", "soc-nv-flash";
+    write-block-size = <8>;
+    write-block-size-quad-dw = <32>;
+    write-block-size-row = <((1) * 1024)>;
+    erase-block-size = <((4) * 1024)>;
+    unimplemented-region = <0x08020000 0x0bffffff>;
+    #address-cells = <1>;
+    #size-cells = <1>;
+   };
+  };
+
+  clock: clock@44052000 {
+   compatible = "microchip,pic32cz-ca-clock";
+   reg = <0x44052000 0x60>, <0x44040000 0x8c>,
+         <0x44042000 0x20>, <0x44050000 0x180>, <0x44020000 0x30>;
+   reg-names = "mclk", "oscctrl",
+        "osc32kctrl", "gclk", "supc";
+   interrupts = <5 0>, <6 0>, <7 0>, <8 0>,
+         <9 0>, <10 0>, <11 0>, <12 0>;
+   interrupt-names = "xosc-fail", "xosc-rdy", "dfll-rdy", "dfll-status",
+       "pll-lock", "xosc32k-fail", "xosc32k-rdy", "mclk-rdy";
+
+   xosc: xosc {
+    compatible = "microchip,pic32cz-ca-xosc";
+   };
+
+   dfll48m: dfll48m {
+    compatible = "microchip,pic32cz-ca-dfll48m";
+   };
+
+   dpll: dpll {
+    compatible = "microchip,pic32cz-ca-dpll";
+
+    dpll0: dpll0 {
+     subsystem = <(((2) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((1) << 8) | 0)>;
+    };
+
+    dpll1: dpll1 {
+     subsystem = <(((2) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((2) << 8) | 1)>;
+    };
+   };
+
+   rtcclock: rtcclock {
+    compatible = "microchip,pic32cz-ca-rtc";
+    #clock-cells = <1>;
+   };
+
+   xosc32k: xosc32k {
+    compatible = "microchip,pic32cz-ca-xosc32k";
+   };
+
+   gclkgen: gclkgen {
+    compatible = "microchip,pic32cz-ca-gclkgen";
+   };
+
+   gclkperiph: gclkperiph {
+    compatible = "microchip,pic32cz-ca-gclkperiph";
+    #clock-cells = <1>;
+   };
+
+   mclkdomain: mclkdomain {
+    compatible = "microchip,pic32cz-ca-mclkdomain";
+   };
+
+   mclkperiph: mclkperiph {
+    compatible = "microchip,pic32cz-ca-mclkperiph";
+    #clock-cells = <1>;
+   };
+  };
+
+  pinctrl: pinctrl@44840000 {
+   compatible = "microchip,port-g1-pinctrl";
+   #address-cells = <1>;
+   #size-cells = <1>;
+   ranges = <0x44840000 0x44840000 0x380>;
+
+   porta: gpio@44840000 {
+    compatible = "microchip,port-g1-gpio";
+    reg = <0x44840000 0x80>;
+    gpio-controller;
+    #gpio-cells = <2>;
+    #microchip,pin-cells = <2>;
+    status = "disabled";
+   };
+
+   portb: gpio@44840080 {
+    compatible = "microchip,port-g1-gpio";
+    reg = <0x44840080 0x80>;
+    gpio-controller;
+    #gpio-cells = <2>;
+    #microchip,pin-cells = <2>;
+    status = "disabled";
+   };
+
+   portc: gpio@44840100 {
+    compatible = "microchip,port-g1-gpio";
+    reg = <0x44840100 0x80>;
+    gpio-controller;
+    #gpio-cells = <2>;
+    #microchip,pin-cells = <2>;
+    status = "disabled";
+   };
+
+   portd: gpio@44840180 {
+    compatible = "microchip,port-g1-gpio";
+    reg = <0x44840180 0x80>;
+    gpio-controller;
+    #gpio-cells = <2>;
+    #microchip,pin-cells = <2>;
+    status = "disabled";
+   };
+  };
+
+  dmac: dmac@44850000 {
+   compatible = "microchip,dmac-g3-dma";
+   reg = <0x44850000 0x54c>;
+   interrupts = <42 0>, <41 0>, <40 0>, <39 0>;
+   interrupt-names = "prio-0", "prio-1", "prio-2", "prio-3";
+   clocks = <&mclkperiph (((9) << 26) | ((0) << 20) | ((24) << 14) | ((0x3f) << 8) | 22)>;
+   clock-names = "mclk";
+   dma-channels = <16>;
+   #dma-cells = <2>;
+   status = "disabled";
+  };
+
+  can0: can@45060000 {
+   compatible = "microchip,pic32cz-can";
+   reg = <0x45060000 0x100>;
+   reg-names = "m_can";
+   interrupts = <194 0>;
+   interrupt-names = "int0";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((24) << 14) | ((0x3f) << 8) | 54)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((46) << 8) | 47)>;
+   clock-names = "mclk", "gclk";
+   bosch,mram-cfg = <0x0 28 8 3 3 0 1 1>;
+   status = "disabled";
+  };
+
+  can1: can@46060000 {
+   compatible = "microchip,pic32cz-can";
+   reg = <0x46060000 0x100>;
+   reg-names = "m_can";
+   interrupts = <195 0>;
+   interrupt-names = "int0";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((25) << 14) | ((0x3f) << 8) | 55)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((47) << 8) | 48)>;
+   clock-names = "mclk", "gclk";
+   bosch,mram-cfg = <0x0 28 8 3 3 0 1 1>;
+   status = "disabled";
+  };
+
+  can2: can@46062000 {
+   compatible = "microchip,pic32cz-can";
+   reg = <0x46062000 0x100>;
+   reg-names = "m_can";
+   interrupts = <196 0>;
+   interrupt-names = "int0";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((26) << 14) | ((0x3f) << 8) | 56)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((48) << 8) | 49)>;
+   clock-names = "mclk", "gclk";
+   bosch,mram-cfg = <0x0 28 8 3 3 0 1 1>;
+   status = "disabled";
+  };
+
+  can3: can@45860000 {
+   compatible = "microchip,pic32cz-can";
+   reg = <0x45860000 0x100>;
+   reg-names = "m_can";
+   interrupts = <197 0>;
+   interrupt-names = "int0";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((27) << 14) | ((0x3f) << 8) | 57)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((49) << 8) | 50)>;
+   clock-names = "mclk", "gclk";
+   bosch,mram-cfg = <0x0 28 8 3 3 0 1 1>;
+   status = "disabled";
+  };
+
+  can4: can@45062000 {
+   compatible = "microchip,pic32cz-can";
+   reg = <0x45062000 0x100>;
+   reg-names = "m_can";
+   interrupts = <198 0>;
+   interrupt-names = "int0";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((28) << 14) | ((0x3f) << 8) | 58)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((50) << 8) | 51)>;
+   clock-names = "mclk", "gclk";
+   bosch,mram-cfg = <0x0 28 8 3 3 0 1 1>;
+   status = "disabled";
+  };
+
+  can5: can@46860000 {
+   compatible = "microchip,pic32cz-can";
+   reg = <0x46860000 0x100>;
+   reg-names = "m_can";
+   interrupts = <199 0>;
+   interrupt-names = "int0";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((29) << 14) | ((0x3f) << 8) | 59)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((51) << 8) | 52)>;
+   clock-names = "mclk", "gclk";
+   bosch,mram-cfg = <0x0 28 8 3 3 0 1 1>;
+   status = "disabled";
+  };
+
+  sercom2: sercom@45800000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x45800000 0x36>;
+   interrupts = <69 0>, <70 0>, <71 0>, <72 0>, <73 0>, <74 0>, <75 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((1) << 14) | ((0x3f) << 8) | 31)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((23) << 8) | 27)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom3: sercom@45802000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x45802000 0x36>;
+   interrupts = <76 0>, <77 0>, <78 0>, <79 0>, <80 0>, <81 0>, <82 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((2) << 14) | ((0x3f) << 8) | 32)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((24) << 8) | 28)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom0: sercom@46000000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x46000000 0x36>;
+   interrupts = <55 0>, <56 0>, <57 0>, <58 0>, <59 0>, <60 0>, <61 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((0) << 20) | ((31) << 14) | ((0x3f) << 8) | 29)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((21) << 8) | 25)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom1: sercom@46002000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x46002000 0x36>;
+   interrupts = <62 0>, <63 0>, <64 0>, <65 0>, <66 0>, <67 0>, <68 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((0) << 14) | ((0x3f) << 8) | 30)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((22) << 8) | 26)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+ };
+};
+
+&nvic {
+ arm,num-irq-priority-bits = <3>;
+};
+# 8 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/common/pic32cz_ca_208.dtsi" 2 3 4
+
+/ {
+ soc {
+  sercom7: sercom@45000000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x45000000 0x36>;
+   interrupts = <104 0>, <105 0>, <106 0>, <107 0>, <108 0>, <109 0>, <110 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((6) << 14) | ((0x3f) << 8) | 36)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((28) << 8) | 32)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom8: sercom@45002000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x45002000 0x36>;
+   interrupts = <111 0>, <112 0>, <113 0>, <114 0>, <115 0>, <116 0>, <117 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((7) << 14) | ((0x3f) << 8) | 37)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((29) << 8) | 33)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom9: sercom@45004000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x45004000 0x36>;
+   interrupts = <118 0>, <119 0>, <120 0>, <121 0>, <122 0>, <123 0>, <124 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((8) << 14) | ((0x3f) << 8) | 38)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((30) << 8) | 34)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom5: sercom@45804000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x45804000 0x36>;
+   interrupts = <90 0>, <91 0>, <92 0>, <93 0>, <94 0>, <95 0>, <96 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((4) << 14) | ((0x3f) << 8) | 34)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((26) << 8) | 30)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom6: sercom@45806000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x45806000 0x36>;
+   interrupts = <97 0>, <98 0>, <99 0>, <100 0>, <101 0>, <102 0>, <103 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((5) << 14) | ((0x3f) << 8) | 35)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((27) << 8) | 31)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+
+  sercom4: sercom@46004000 {
+   compatible = "microchip,sercom-g1";
+   reg = <0x46004000 0x36>;
+   interrupts = <83 0>, <84 0>, <85 0>, <86 0>, <87 0>, <88 0>, <89 0>;
+   interrupt-names = "error", "rxbrk", "dre", "txc", "rxc", "rxs", "ctsic";
+   clocks = <&mclkperiph (((9) << 26) | ((1) << 20) | ((3) << 14) | ((0x3f) << 8) | 33)>,
+     <&gclkperiph (((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((25) << 8) | 29)>;
+   clock-names = "mclk", "gclk";
+   status = "disabled";
+  };
+ };
+};
+
+&pinctrl {
+ porte: gpio@44840200 {
+  compatible = "microchip,port-g1-gpio";
+  reg = <0x44840200 0x80>;
+  gpio-controller;
+  #gpio-cells = <2>;
+  #microchip,pin-cells = <2>;
+  status = "disabled";
+ };
+
+ portf: gpio@44840280 {
+  compatible = "microchip,port-g1-gpio";
+  reg = <0x44840280 0x80>;
+  gpio-controller;
+  #gpio-cells = <2>;
+  #microchip,pin-cells = <2>;
+  status = "disabled";
+ };
+
+ portg: gpio@44840300 {
+  compatible = "microchip,port-g1-gpio";
+  reg = <0x44840300 0x80>;
+  gpio-controller;
+  #gpio-cells = <2>;
+  #microchip,pin-cells = <2>;
+  status = "disabled";
+ };
+};
+# 9 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/pic32cz_ca80/pic32cz8110ca80208.dtsi" 2 3 4
+# 1 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/common/pic32cz_8110_ca.dtsi" 1 3 4
+
+
+
+
+
+
+/ {
+ soc {
+  sram0: memory@20020000 {
+   reg = <0x20020000 (((1) * 1024) * 1024)>;
+  };
+
+  nvmctrl: flash-controller@44002000 {
+   flash0: flash@8000000 {
+
+
+
+    reg = <0x08000000
+           (((128) * 1024) + ((65408) * 1024) + (((8) * 1024) * 1024))>;
+    ranges = <0x0 0x08000000
+       (((128) * 1024) + ((65408) * 1024) + (((8) * 1024) * 1024))>;
+   };
+  };
+ };
+};
+# 10 "C:/zephyr/zephyr/dts/arm/microchip/pic32c/pic32cz_ca/pic32cz_ca80/pic32cz8110ca80208.dtsi" 2 3 4
+# 15 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can.dts" 2
+# 1 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can-pinctrl.dtsi" 1
+
+
+
+
+
+
+# 1 "C:/zephyr/modules/hal/microchip/include/dt-bindings/pic32c/pic32cz_ca/pic32cz_ca80/pic32cz8110ca80208-pinctrl.h" 1 3 4
+# 12 "C:/zephyr/modules/hal/microchip/include/dt-bindings/pic32c/pic32cz_ca/pic32cz_ca80/pic32cz8110ca80208-pinctrl.h" 3 4
+# 1 "C:/zephyr/modules/hal/microchip/include/dt-bindings/pic32c/pic32cz_ca/common/mchp_pinctrl_pinmux_pic32c.h" 1 3 4
+# 13 "C:/zephyr/modules/hal/microchip/include/dt-bindings/pic32c/pic32cz_ca/pic32cz_ca80/pic32cz8110ca80208-pinctrl.h" 2 3 4
+# 8 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can-pinctrl.dtsi" 2
+
+&pinctrl {
+
+
+
+
+
+ sercom0_uart_default: sercom0_uart_default {
+  group1 {
+   pinmux = <((((2U) & (0xFU)) << (0U)) | (((0) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((3U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((2U) & (0xFU)) << (0U)) | (((3) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((3U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+
+
+
+
+ can0_default: can0_default {
+  group1 {
+   pinmux = <((((2U) & (0xFU)) << (0U)) | (((5) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((2U) & (0xFU)) << (0U)) | (((4) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+
+
+ can1_default: can1_default {
+  group1 {
+   pinmux = <((((2U) & (0xFU)) << (0U)) | (((7) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((2U) & (0xFU)) << (0U)) | (((6) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+ can2_default: can2_default {
+  group1 {
+   pinmux = <((((2U) & (0xFU)) << (0U)) | (((26) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((2U) & (0xFU)) << (0U)) | (((25) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+ can3_default: can3_default {
+  group1 {
+   pinmux = <((((3U) & (0xFU)) << (0U)) | (((13) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((2U) & (0xFU)) << (0U)) | (((29) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+ can4_default: can4_default {
+  group1 {
+   pinmux = <((((0U) & (0xFU)) << (0U)) | (((31) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((0U) & (0xFU)) << (0U)) | (((30) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+ can5_default: can5_default {
+  group1 {
+   pinmux = <((((0U) & (0xFU)) << (0U)) | (((21) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((23) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((7U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+# 88 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can-pinctrl.dtsi"
+ gmac_default: gmac_default {
+  group1 {
+   pinmux = <((((0U) & (0xFU)) << (0U)) | (((0) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((0U) & (0xFU)) << (0U)) | (((1) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((0U) & (0xFU)) << (0U)) | (((2) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((0U) & (0xFU)) << (0U)) | (((5) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((0U) & (0xFU)) << (0U)) | (((6) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((2) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((3) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((4) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((6) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((7) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((8) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((9) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((10) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((11) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((12) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((11U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((14) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((15) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((16) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((17) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((18) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((19) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((20) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>,
+     <((((3U) & (0xFU)) << (0U)) | (((21) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+
+ gmac_txck_mii: gmac_txck_mii {
+  group1 {
+   pinmux = <((((3U) & (0xFU)) << (0U)) | (((5) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((10U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+
+
+ gmac_txck_gmii: gmac_txck_gmii {
+  group1 {
+   pinmux = <((((3U) & (0xFU)) << (0U)) | (((5) & (0x1FU)) << ((0U) + 4U)) | (((1U) & (0x7U)) << (((0U) + 4U) + 5U)) | (((11U) & (0xFU)) << ((((0U) + 4U) + 5U) + 3U)))>;
+  };
+ };
+};
+# 16 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can.dts" 2
+# 1 "C:/zephyr/zephyr/include/zephyr/dt-bindings/input/input-event-codes.h" 1 3 4
+# 17 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can.dts" 2
+
+/ {
+ model = "MEGA-CAN (PIC32CZ CA80 custom)";
+ compatible = "microchip,pic32cz8110ca80208", "microchip,pic32cz";
+
+ chosen {
+  zephyr,sram = &sram0;
+  zephyr,flash = &flash0;
+  zephyr,console = &sercom0;
+  zephyr,shell-uart = &sercom0;
+ };
+
+ aliases {
+  led0 = &led0;
+ };
+
+ leds {
+  compatible = "gpio-leds";
+
+  led0: led_0 {
+   gpios = <&portb 31 (0 << 0)>;
+   label = "User LED (PB31)";
+  };
+ };
+
+
+
+
+
+
+
+ can_phy0: can-phy0 {
+  compatible = "can-transceiver-gpio";
+  standby-gpios = <&portb 11 (0 << 0)>;
+  max-bitrate = <8000000>;
+  #phy-cells = <0>;
+ };
+
+ can_phy1: can-phy1 {
+  compatible = "can-transceiver-gpio";
+  standby-gpios = <&portb 10 (0 << 0)>;
+  max-bitrate = <8000000>;
+  #phy-cells = <0>;
+ };
+ can_phy2: can-phy2 {
+  compatible = "can-transceiver-gpio";
+  standby-gpios = <&portb 6 (0 << 0)>;
+  max-bitrate = <8000000>;
+  #phy-cells = <0>;
+ };
+ can_phy3: can-phy3 {
+  compatible = "can-transceiver-gpio";
+  standby-gpios = <&portb 21 (0 << 0)>;
+  max-bitrate = <8000000>;
+  #phy-cells = <0>;
+ };
+ can_phy4: can-phy4 {
+  compatible = "can-transceiver-gpio";
+  standby-gpios = <&porta 28 (0 << 0)>;
+  max-bitrate = <8000000>;
+  #phy-cells = <0>;
+ };
+ can_phy5: can-phy5 {
+  compatible = "can-transceiver-gpio";
+  standby-gpios = <&porta 24 (0 << 0)>;
+  max-bitrate = <8000000>;
+  #phy-cells = <0>;
+ };
+};
+
+
+&flash0 {
+ partitions {
+  compatible = "fixed-partitions";
+  #address-cells = <1>;
+  #size-cells = <1>;
+
+  storage_partition: partition@7fc000 {
+   label = "storage";
+   reg = <0x0007fc000 0x4000>;
+  };
+ };
+};
+
+
+&cpu0 {
+
+ clock-frequency = <240000000>;
+};
+
+&clock {
+ compatible = "microchip,pic32cz-ca-clock";
+
+
+
+
+
+ xosc: xosc {
+  compatible = "microchip,pic32cz-ca-xosc";
+  xosc-frequency = <24000000>;
+  xosc-en = <1>;
+  xosc-xtal-en = <0>;
+ };
+
+
+
+
+
+ dpll: dpll {
+  compatible = "microchip,pic32cz-ca-dpll";
+
+  dpll0: dpll0 {
+   subsystem = <(((2) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((1) << 8) | 0)>;
+   dpll-bandwidth-sel = "4mhz-10mhz";
+   dpll-ref-division-factor = <4>;
+   dpll-feedback-divider-factor = <160>;
+   dpll-src = "xosc";
+   dpll-en = <1>;
+
+   dpll0out0: dpll0out0 {
+    subsystem = <(((3) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((0x3f) << 8) | 0)>;
+    dpll-output-division-factor = <4>;
+    dpll-output-en = <1>;
+   };
+  };
+ };
+
+ gclkgen: gclkgen {
+  compatible = "microchip,pic32cz-ca-gclkgen";
+
+  gclkgen0 {
+   subsystem = <(((6) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((0x3f) << 8) | 0)>;
+   gclkgen-div-factor = <1>;
+   gclkgen-src = "pll0-clkout0";
+   gclkgen-en = <1>;
+  };
+
+
+
+  gclkgen1 {
+   subsystem = <(((6) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((0x3f) << 8) | 1)>;
+   gclkgen-div-factor = <5>;
+   gclkgen-src = "pll0-clkout0";
+   gclkgen-en = <1>;
+  };
+
+
+
+
+
+  gclkgen2 {
+   subsystem = <(((6) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((0x3f) << 8) | 2)>;
+   gclkgen-div-factor = <3>;
+   gclkgen-src = "pll0-clkout0";
+   gclkgen-en = <1>;
+  };
+ };
+
+ gclkperiph: gclkperiph {
+  compatible = "microchip,pic32cz-ca-gclkperiph";
+  #clock-cells = <1>;
+
+  sercom0 {
+   subsystem = <(((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((21) << 8) | 25)>;
+   gclkperiph-src = "gclk1";
+   gclkperiph-en = <1>;
+  };
+
+  can0 {
+   subsystem = <(((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((46) << 8) | 47)>;
+   gclkperiph-src = "gclk2";
+   gclkperiph-en = <1>;
+  };
+
+  can1 {
+   subsystem = <(((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((47) << 8) | 48)>;
+   gclkperiph-src = "gclk2";
+   gclkperiph-en = <1>;
+  };
+
+  can2 {
+   subsystem = <(((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((48) << 8) | 49)>;
+   gclkperiph-src = "gclk2";
+   gclkperiph-en = <1>;
+  };
+
+  can3 {
+   subsystem = <(((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((49) << 8) | 50)>;
+   gclkperiph-src = "gclk2";
+   gclkperiph-en = <1>;
+  };
+
+  can4 {
+   subsystem = <(((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((50) << 8) | 51)>;
+   gclkperiph-src = "gclk2";
+   gclkperiph-en = <1>;
+  };
+
+  can5 {
+   subsystem = <(((7) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((51) << 8) | 52)>;
+   gclkperiph-src = "gclk2";
+   gclkperiph-en = <1>;
+  };
+ };
+
+ mclkdomain: mclkdomain {
+  compatible = "microchip,pic32cz-ca-mclkdomain";
+
+  mclkcpu {
+   subsystem = <(((8) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((0x3f) << 8) | 0)>;
+   mclk-div = <1>;
+  };
+
+  mclkperiph {
+   subsystem = <(((8) << 26) | ((0x3f) << 20) | ((0x3f) << 14) | ((0x3f) << 8) | 1)>;
+   mclk-div = <1>;
+  };
+ };
+
+ mclkperiph: mclkperiph {
+  compatible = "microchip,pic32cz-ca-mclkperiph";
+  #clock-cells = <1>;
+
+  sercom0 {
+   subsystem = <(((9) << 26) | ((0) << 20) | ((31) << 14) | ((0x3f) << 8) | 29)>;
+   mclk-en = <1>;
+  };
+
+  can0 {
+   subsystem = <(((9) << 26) | ((1) << 20) | ((24) << 14) | ((0x3f) << 8) | 54)>;
+   mclk-en = <1>;
+  };
+
+  can1 {
+   subsystem = <(((9) << 26) | ((1) << 20) | ((25) << 14) | ((0x3f) << 8) | 55)>;
+   mclk-en = <1>;
+  };
+
+  can2 {
+   subsystem = <(((9) << 26) | ((1) << 20) | ((26) << 14) | ((0x3f) << 8) | 56)>;
+   mclk-en = <1>;
+  };
+
+  can3 {
+   subsystem = <(((9) << 26) | ((1) << 20) | ((27) << 14) | ((0x3f) << 8) | 57)>;
+   mclk-en = <1>;
+  };
+
+  can4 {
+   subsystem = <(((9) << 26) | ((1) << 20) | ((28) << 14) | ((0x3f) << 8) | 58)>;
+   mclk-en = <1>;
+  };
+
+  can5 {
+   subsystem = <(((9) << 26) | ((1) << 20) | ((29) << 14) | ((0x3f) << 8) | 59)>;
+   mclk-en = <1>;
+  };
+ };
+};
+
+&porta {
+ status = "okay";
+};
+
+&portb {
+ status = "okay";
+};
+
+&portc {
+ status = "okay";
+};
+# 304 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/mega_can.dts"
+&sram0 {
+ reg = <0x20020000 ((872) * 1024)>;
+};
+
+
+&can0 {
+ status = "okay";
+ reg = <0x45060000 0x100>, <0x200fe000 0x1000>;
+ reg-names = "m_can", "message_ram";
+ pinctrl-0 = <&can0_default>;
+ pinctrl-names = "default";
+ phys = <&can_phy0>;
+ bitrate = <1000000>;
+ sample-point = <800>;
+ bitrate-data = <8000000>;
+ sample-point-data = <800>;
+};
+
+
+
+
+
+&can1 {
+ status = "disabled";
+ reg = <0x46060000 0x100>, <0x200fb000 0x1000>;
+ reg-names = "m_can", "message_ram";
+ pinctrl-0 = <&can1_default>;
+ pinctrl-names = "default";
+ phys = <&can_phy1>;
+ bitrate = <1000000>;
+ sample-point = <800>;
+};
+
+&can2 {
+ status = "disabled";
+ reg = <0x46062000 0x100>, <0x200fc000 0x1000>;
+ reg-names = "m_can", "message_ram";
+ pinctrl-0 = <&can2_default>;
+ pinctrl-names = "default";
+ phys = <&can_phy2>;
+ bitrate = <1000000>;
+ sample-point = <800>;
+};
+
+&can3 {
+ status = "disabled";
+ reg = <0x45860000 0x100>, <0x200fd000 0x1000>;
+ reg-names = "m_can", "message_ram";
+ pinctrl-0 = <&can3_default>;
+ pinctrl-names = "default";
+ phys = <&can_phy3>;
+ bitrate = <1000000>;
+ sample-point = <800>;
+};
+
+&can4 {
+ status = "disabled";
+ reg = <0x45062000 0x100>, <0x200fa000 0x1000>;
+ reg-names = "m_can", "message_ram";
+ pinctrl-0 = <&can4_default>;
+ pinctrl-names = "default";
+ phys = <&can_phy4>;
+ bitrate = <1000000>;
+ sample-point = <800>;
+};
+
+&can5 {
+ status = "okay";
+ reg = <0x46860000 0x100>, <0x200ff000 0x1000>;
+ reg-names = "m_can", "message_ram";
+ pinctrl-0 = <&can5_default>;
+ pinctrl-names = "default";
+ phys = <&can_phy5>;
+ bitrate = <1000000>;
+ sample-point = <800>;
+ bitrate-data = <8000000>;
+ sample-point-data = <800>;
+};
+
+&sercom0 {
+ compatible = "microchip,sercom-g1-uart";
+ #address-cells = <1>;
+ #size-cells = <0>;
+ current-speed = <115200>;
+ data-bits = <8>;
+ parity = "none";
+ stop-bits = "1";
+ rxpo = <3>;
+ txpo = <0>;
+ pinctrl-0 = <&sercom0_uart_default>;
+ pinctrl-names = "default";
+ status = "okay";
+};
+
+&dmac {
+ status = "okay";
+};
+# 0 "<command-line>" 2
+# 1 "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/motortest/app.overlay" 1
+
+
+&can1 {
+ status = "okay";
+};
+
+&can2 {
+ status = "okay";
+};
+
+&can3 {
+ status = "okay";
+};
+# 0 "<command-line>" 2
+# 1 "C:/zephyr/zephyr/misc/empty_file.c"

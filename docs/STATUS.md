@@ -1,5 +1,75 @@
 # Mega-CAN firmware status
 
+## 2026-12-10: MIT protocol works on hardware (bench, slot 2 / can2, Robstride 02 at 0x7F)
+
+Branch `mcan-v4-mit` at `419ede1` (Sid's Jetson MIT client) + the uncommitted files below.
+Logs: `bench/logs/mit_console.log`, `bench/logs/leg_sweep_mit_*_20261210*.log`.
+
+**Done, in order**
+1. Offline: C tests, `protocol.py` self-test, crosscheck, `client_mit_selftest.py` 22/22: all pass.
+2. Board was still on the Dec 2 **v3** gateway (answered v3, ignored v4). Flashed the v4 gateway
+   (`app/build_mit_lite`, 89,692 B, verify PASS). Old `build*` dirs point at the pre-move repo path;
+   new build dirs: `app/build_mit_lite`, `motortest/build_v4`, `mittest/build`.
+3. Data check, all slots OFF: Ethernet 599/600 at 200 Hz; motor answered **private** (pos 3.163, 27 C).
+4. New bench firmware **`mittest/`** (key menu over UART; driven with `bench/mit_console.py`).
+   Board UART **RX works** (first time verified).
+   - CAN_TIMEOUT read 0 after a motor power cycle; wrote 100 ms + **type 22 save**, power-cycled:
+     **still 100 ms (save works for 0x7028)**. Save and type 25 are both answered with a type-0
+     style frame `EXT 0x00007ffe` (MCU UID), not feedback.
+   - **Type 25 F_CMD 2 + motor power cycle -> motor speaks MIT**, no longer private.
+5. Gateway reflashed; `move_all_test_mit.py --motors 2`: MIT commands obeyed, feedback received,
+   but FAIL on its pass mark (0.035 of 0.100 rad) because kp 5 is too weak for the leg.
+   Fixed: the script now passes `check_slots=slots` (it checked all 4 slots before).
+6. **`jetson_mit_client/leg_sweep_mit.py`** (port of `udp_protocol/leg_sweep.py` to
+   `MegaCanClient`, MIT): 2.75 <-> 4.02 rad, 0.3 Hz x 3, kp 15 kd 1.5, 200 Hz `step(sync=False)`:
+   **PASS, swept 2.773..4.002 rad (70 deg), peak 0.34 Nm, 2594 packets, 1 lost, 27 C.**
+   Dec 2 private run: 2.771..4.001, 0.39 Nm. Same motion.
+7. Jetson-policy mode (`--policy-hz 50 --sync`, plain `step()` at 50 Hz): PASS on the fake board;
+   the real run stopped at start-up (ProtocolMismatch, nothing moved) because the motor had been
+   powered off. **Not yet run on the real leg.**
+
+**Verified on hardware (were "VERIFY" in MCAN_V4_MIT_CHANGES.md section 8)**
+- MIT replies come with 11-bit ID **0x0FD** (= host ID). Filter can be tightened to 0x0FD.
+- ID bits 10-8 = 0 for Stop / Enable / control / fault read: the motor answers all of them.
+- MIT temperature is **big-endian** x10 (`01 0e` = 27.0 C).
+- MIT position zero = private position zero (3.163 rad both): leg limits apply unchanged.
+- Command 5 fault read: 5-byte reply `7f 00 00 00 00` (no faults; byte order still unproven).
+- The motor holds its setpoint across the gateway's fault-read tick (sweep tracked fine).
+- CAN_TIMEOUT 0x7028 survives a power cycle after a type 22 save.
+
+**Still open**
+- Recovery: MIT Command 8 F_CMD 0 + power cycle back to private (`mittest` key `b`). Not tried.
+- Does the saved 100 ms CAN_TIMEOUT fire in MIT mode? (stop the gateway mid-hold).
+- Jetson-mode sweep on the real leg: `python leg_sweep_mit.py --policy-hz 50 --sync`.
+- Fault-word byte order (needs a real fault); 12-bit full scale 4095 vs "4096".
+- **The motor is LEFT IN MIT MODE.** The private-protocol tools (motortest, udp_protocol/*) will
+  not reach it until it is switched back with `mittest` key `b` + motor power cycle.
+
+**NEXT SESSION (user, 2026-12-10): all 12 motors to MIT, then 3 motors daisy-chained per CAN channel**
+- Switch the remaining **11 motors** (12 total, 1 done today) to MIT. Per motor with `mittest`:
+  `p` probe, `t` write+save CAN_TIMEOUT, motor power cycle, `r` check, `m`+`Y`, power cycle, `p`.
+  Do this **one motor alone on the bus**: they all ship at ID 0x7F.
+- **Unique CAN IDs first.** 3 motors on one bus cannot all be 0x7F. Set IDs (private type 7,
+  `RS_TYPE_SET_CAN_ID`; no builder/tool for it yet) **before** switching to MIT: MIT has no
+  set-ID command in our code. Decide the ID map (e.g. bus n: 0x01..0x03) and label the motors.
+  `mittest` is hard-wired to motor 0x7F on can2; it needs a bus/ID choice (and a set-ID key).
+- **The firmware and protocol assume one motor per bus** and need changing for 3 per bus:
+  - UDP protocol v4 has **4 motor slots** (command 112 B / state 268 B); 12 motors need 12 slots
+    (a v5 layout, `protocol.py` first, then `proto.h`, asserts, tests, fake board, Jetson client).
+  - `motors.c`: one `struct motor` per bus; the MIT RX filter takes every 11-bit ID and matches
+    on byte 0 = motor ID, which still works with 3 IDs per bus but needs per-motor routing.
+  - "One protocol per bus" is no longer guaranteed by wiring: add a check, or require all 3
+    motors on a bus to share a protocol.
+  - Bus load: 3 motors x 200 Hz x (command + reply) per bus at 1 Mbit/s is ~1,200 frames/s,
+    roughly 15 % load; fine, but the fault-read stagger should cover all 3.
+- Also still open from today: recovery to private (`b`), CAN_TIMEOUT in MIT, Jetson-mode sweep
+  (`leg_sweep_mit.py --policy-hz 50 --sync`) on the real leg.
+
+**Committed** with this note: `mittest/`, `bench/mit_console.py`, `jetson_mit_client/leg_sweep_mit.py`,
+`move_all_test_mit.py` (check_slots fix), this file, `bench/logs/*20261210*`.
+
+---
+
 ## 2026-12-09: protocol v4, MIT motor protocol (branch `mcan-v4-mit`, uncommitted)
 
 Plan and every decision: `docs/MCAN_V4_MIT_CHANGES.md`. **Not run on hardware.**

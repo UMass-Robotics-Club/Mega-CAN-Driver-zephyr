@@ -102,7 +102,7 @@ def main():
 
     results = {}      # (phase name, slot) -> (stats, ok)
     try:
-        with MegaCanClient(a.board, a.port, can_id=a.can_id) as mc:
+        with MegaCanClient(a.board, a.port, can_id=a.can_id, check_slots=slots) as mc:
             # wait for every selected motor to have answered at least once
             end = time.monotonic() + 1.5
             while True:

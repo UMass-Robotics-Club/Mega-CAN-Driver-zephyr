@@ -1,0 +1,30 @@
+menu "cmsis (C:/zephyr/modules/hal/cmsis)"
+osource "$(ZEPHYR_CMSIS_KCONFIG)"
+config ZEPHYR_CMSIS_MODULE
+	bool
+	default y
+endmenu
+menu "cmsis_6 (C:/zephyr/modules/hal/cmsis_6)"
+osource "$(ZEPHYR_CMSIS_6_KCONFIG)"
+config ZEPHYR_CMSIS_6_MODULE
+	bool
+	default y
+endmenu
+config ZEPHYR_HAL_MICROCHIP_MODULE
+	bool
+	default y
+
+config ZEPHYR_HAL_MICROCHIP_MODULE_BLOBS
+	bool
+menu "mbedtls (C:/zephyr/modules/crypto/mbedtls)"
+osource "$(ZEPHYR_MBEDTLS_KCONFIG)"
+config ZEPHYR_MBEDTLS_MODULE
+	bool
+	default y
+endmenu
+menu "mega_can (C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/app/../module)"
+osource "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/module/Kconfig"
+config ZEPHYR_MEGA_CAN_MODULE
+	bool
+	default y
+endmenu

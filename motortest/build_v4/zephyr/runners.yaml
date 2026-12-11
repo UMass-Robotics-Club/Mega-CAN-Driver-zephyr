@@ -1,0 +1,29 @@
+# Available runners configured by board.cmake.
+runners:
+- pyocd
+
+# Default flash runner if --runner is not given.
+flash-runner: pyocd
+
+# Default debug runner if --runner is not given.
+debug-runner: pyocd
+
+# Common runner configuration values.
+config:
+  board_dir: C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can
+  # Build outputs:
+  elf_file: zephyr.elf
+  hex_file: zephyr.hex
+  bin_file: zephyr.bin
+  # Host tools:
+  gdb: C:/Users/jonny/zephyr-sdk-1.0.1/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gdb.exe
+  openocd: C:/Users/jonny/zephyr-sdk-1.0.1/hosttools/openocd/bin/openocd.exe
+  openocd_search:
+    - C:/Users/jonny/zephyr-sdk-1.0.1/hosttools/openocd/share/openocd/scripts
+
+# Runner specific arguments
+args:
+  pyocd:
+    - --dt-flash=y
+    - --target=pic32cz8110ca80208
+    - --tool-opt=--pack=C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/../../../Microchip.PIC32CZ-CA80_DFP.1.7.219.pack

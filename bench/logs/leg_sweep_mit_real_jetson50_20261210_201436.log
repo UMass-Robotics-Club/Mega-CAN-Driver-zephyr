@@ -1,0 +1,2 @@
+MIT sweep 2.75 <-> 4.02 rad (36 deg each side of 3.385), 0.3 Hz x 3, kp 15.0 kd 1.5, slot 2, step() at 50 Hz sync=True
+STOP: ProtocolMismatch: slot 2: no answer in MIT or in the other protocol (motor unpowered, wrong CAN ID or bus?); all motors commanded OFF

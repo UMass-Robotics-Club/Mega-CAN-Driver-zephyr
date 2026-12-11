@@ -1,0 +1,2 @@
+osource "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/shields/*/Kconfig.defconfig"
+osource "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/app/../boards/shields/*/Kconfig.defconfig"

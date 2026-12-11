@@ -1,0 +1,30 @@
+MIT sweep 2.75 <-> 4.02 rad (36 deg each side of 3.385), 0.3 Hz x 3, kp 15.0 kd 1.5, slot 2, step() at 50 Hz sync=True
+start position +3.196 rad, temp 25 C, protocol MIT
+  ramp  want +3.196  pos +3.196  tau +0.01 Nm  25 C
+  ramp  want +3.245  pos +3.235  tau -0.01 Nm  25 C
+  ramp  want +3.292  pos +3.282  tau +0.02 Nm  25 C
+  ramp  want +3.341  pos +3.331  tau +0.01 Nm  25 C
+  sweep want +3.389  pos +3.380  tau +0.03 Nm  25 C
+  sweep want +3.712  pos +3.621  tau +0.13 Nm  25 C
+  sweep want +3.953  pos +3.962  tau -0.13 Nm  25 C
+  sweep want +3.465  pos +3.592  tau +0.08 Nm  25 C
+  sweep want +2.922  pos +3.024  tau -0.11 Nm  25 C
+  sweep want +2.766  pos +2.759  tau +0.07 Nm  25 C
+  sweep want +3.136  pos +3.029  tau +0.15 Nm  25 C
+  sweep want +3.732  pos +3.615  tau +0.12 Nm  25 C
+  sweep want +4.020  pos +3.997  tau -0.04 Nm  25 C
+  sweep want +3.745  pos +3.836  tau -0.12 Nm  25 C
+  sweep want +3.151  pos +3.282  tau +0.10 Nm  25 C
+  sweep want +2.770  pos +2.822  tau -0.01 Nm  25 C
+  sweep want +2.896  pos +2.832  tau +0.11 Nm  25 C
+  sweep want +3.447  pos +3.322  tau +0.15 Nm  25 C
+  sweep want +3.849  pos +3.795  tau -0.04 Nm  25 C
+  sweep want +3.772  pos +3.816  tau -0.09 Nm  25 C
+  sweep want +3.444  pos +3.517  tau -0.07 Nm  25 C
+  sweep want +3.219  pos +3.250  tau +0.00 Nm  25 C
+  sweep want +3.246  pos +3.226  tau +0.05 Nm  25 C
+  sweep want +3.365  pos +3.343  tau +0.01 Nm  25 C
+  hold  want +3.385  pos +3.385  tau -0.01 Nm  25 C
+  hold  want +3.385  pos +3.385  tau -0.01 Nm  25 C
+done: swept +2.759 .. +4.011 rad (72 deg of 73 commanded), peak |torque| 0.18 Nm, 2608 packets, 0 lost, 651 step() calls; motors OFF
+RESULT: PASS

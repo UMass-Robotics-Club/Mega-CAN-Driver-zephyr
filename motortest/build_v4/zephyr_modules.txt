@@ -1,0 +1,4 @@
+"cmsis":"C:/zephyr/modules/hal/cmsis":"${ZEPHYR_CMSIS_CMAKE_DIR}"
+"cmsis_6":"C:/zephyr/modules/hal/cmsis_6":"${ZEPHYR_CMSIS_6_CMAKE_DIR}"
+"hal_microchip":"C:/zephyr/modules/hal/microchip":"C:/zephyr/modules/hal/microchip"
+"mbedtls":"C:/zephyr/modules/crypto/mbedtls":"${ZEPHYR_MBEDTLS_CMAKE_DIR}"

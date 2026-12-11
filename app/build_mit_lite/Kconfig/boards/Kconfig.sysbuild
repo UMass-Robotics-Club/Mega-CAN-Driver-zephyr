@@ -1,0 +1,2 @@
+# Load Sysbuild board Kconfig descriptions.
+osource "C:/Users/jonny/Projects/UMR/GIGE/CODE/Mega-CAN-Driver-zephyr/boards/microchip/mega_can/Kconfig.sysbuild"
